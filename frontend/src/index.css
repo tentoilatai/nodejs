@@ -1,3 +1,688 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Light Theme Override */
+body {
+	background-color: #f8f9fa !important;
+	color: #212529 !important;
+}
+
+#root {
+	background-color: #f8f9fa !important;
+}
+
+/* Page containers */
+.min-h-screen {
+	background-color: #f8f9fa !important;
+}
+
+/* Card backgrounds - Light theme */
+.bg-gray-800 {
+	background-color: #ffffff !important;
+	border-color: #dee2e6 !important;
+}
+
+.bg-gray-900 {
+	background-color: #f8f9fa !important;
+}
+
+.bg-gray-700 {
+	background-color: #ffffff !important;
+	border-color: #dee2e6 !important;
+}
+
+/* Text colors - Dark text for light theme */
+.text-gray-300,
+.text-gray-400 {
+	color: #6c757d !important;
+}
+
+.text-gray-100,
+.text-gray-200 {
+	color: #212529 !important;
+}
+
+.text-white {
+	color: #212529 !important;
+}
+
+/* Border colors */
+.border-gray-700,
+.border-gray-600 {
+	border-color: #dee2e6 !important;
+}
+
+/* Hover states for light theme */
+.hover\:bg-gray-700:hover,
+.hover\:bg-gray-600:hover {
+	background-color: #e9ecef !important;
+}
+
+.hover\:text-white:hover {
+	color: #007bff !important;
+}
+
+/* Admin layout sidebar */
+.bg-opacity-50 {
+	background-color: rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Cards and panels */
+.backdrop-filter {
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+}
+
+/* Table headers */
+.bg-gray-700\/50 {
+	background-color: #f8f9fa !important;
+}
+
+/* Dividers */
+.divide-gray-700 > * + * {
+	border-color: #dee2e6 !important;
+}
+
+/* Headings and important text */
+h1, h2, h3, h4, h5, h6 {
+	color: #212529 !important;
+}
+
+/* Make sure text on white cards is dark */
+.bg-gray-800 .text-white,
+.bg-gray-700 .text-white {
+	color: #212529 !important;
+}
+
+/* Status badges */
+.text-green-400,
+.text-green-500 {
+	color: #28a745 !important;
+}
+
+.text-red-400,
+.text-red-500 {
+	color: #dc3545 !important;
+}
+
+.text-blue-400,
+.text-blue-500 {
+	color: #007bff !important;
+}
+
+.text-yellow-400,
+.text-yellow-500 {
+	color: #ffc107 !important;
+	filter: brightness(0.8); /* Darker for better readability */
+}
+
+/* Button text should remain readable */
+button .text-white {
+	color: #ffffff !important;
+}
+
+/* Table text */
+table {
+	color: #212529 !important;
+}
+
+/* Input placeholders */
+::placeholder {
+	color: #6c757d !important;
+}
+
+/* Make modal backgrounds white */
+.fixed .bg-gray-800 {
+	background-color: #ffffff !important;
+}
+
+/* Dropdown/Select styling */
+select option {
+	background-color: #ffffff;
+	color: #212529;
+}
+
+/* Navigation and links */
+nav a {
+	color: #212529 !important;
+}
+
+nav a.active {
+	color: #ffffff !important;
+}
+
+/* Sidebar text */
+aside {
+	color: #212529 !important;
+}
+
+/* Admin panel specific fixes */
+.bg-gray-800.bg-opacity-50 {
+	background-color: rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Card titles and labels */
+.font-bold,
+.font-semibold {
+	color: #212529 !important;
+}
+
+/* Back buttons and secondary actions */
+.text-gray-400:not(button .text-gray-400) {
+	color: #6c757d !important;
+}
+
+button.text-gray-400:hover {
+	color: #007bff !important;
+}
+
+/* Loading spinner containers */
+.animate-spin {
+	border-color: #007bff !important;
+	border-top-color: transparent !important;
+}
+
+/* Stats cards */
+.text-3xl {
+	color: #212529 !important;
+}
+
+/* Form labels */
+label {
+	color: #495057 !important;
+}
+
+/* Badge text */
+.rounded-full {
+	font-weight: 600;
+}
+
+/* Alert/Warning boxes text */
+.bg-red-900 {
+	background-color: #f8d7da !important;
+}
+
+.bg-yellow-500 {
+	background-color: #fff3cd !important;
+}
+
+/* Ensure card content is readable */
+.max-w-md,
+.max-w-4xl,
+.max-w-5xl {
+	color: #212529 !important;
+}
+
+/* Primary button text should be white */
+button[style*="backgroundColor: rgb(0, 123, 255)"],
+button[style*="background-color: rgb(0, 123, 255)"],
+button[style*="backgroundColor:#007bff"],
+.bg-gradient-to-r {
+	color: #ffffff !important;
+}
+
+/* Button with primary background */
+button[style*="#007bff"] * {
+	color: #ffffff !important;
+}
+
+/* Specific button text colors */
+button[style*="backgroundColor"] .text-white,
+button[style*="background-color"] .text-white {
+	color: #ffffff !important;
+}
+
+/* Header sections with primary color */
+[style*="backgroundColor: rgb(0, 123, 255)"],
+[style*="background-color: rgb(0, 123, 255)"] {
+	color: #ffffff !important;
+}
+
+[style*="backgroundColor: rgb(0, 123, 255)"] *:not(button),
+[style*="background-color: rgb(0, 123, 255)"] *:not(button) {
+	color: #ffffff !important;
+}
+
+/* User avatar placeholder text */
+.rounded-full[style*="backgroundColor"] {
+	color: #ffffff !important;
+}
+
+/* Make sure SVG icons inherit color */
+svg {
+	fill: currentColor;
+}
+
+/* Table row hover */
+tr:hover {
+	background-color: rgba(0, 123, 255, 0.05) !important;
+}
+
+/* Input focus styles */
+input:focus,
+textarea:focus,
+select:focus {
+	border-color: #007bff !important;
+	outline: none !important;
+	box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25) !important;
+}
+
+/* Modal dialog boxes */
+.fixed.inset-0 {
+	background-color: rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Modal content backgrounds */
+.rounded-2xl.shadow-xl {
+	background-color: #ffffff !important;
+	color: #212529 !important;
+}
+
+/* Warning/Alert boxes inside modals */
+.bg-yellow-500.bg-opacity-20 {
+	background-color: #fff3cd !important;
+}
+
+.bg-red-500 {
+	background-color: #dc3545 !important;
+}
+
+/* Radio button labels */
+.flex.items-center.gap-2 label {
+	color: #212529 !important;
+}
+
+/* Description text in role options */
+.text-sm.text-gray-500 {
+	color: #6c757d !important;
+}
+
+/* Ensure all modal text is dark */
+.fixed .bg-gray-800,
+.fixed .rounded-2xl {
+	color: #212529 !important;
+}
+
+.fixed .bg-gray-800 h3,
+.fixed .bg-gray-800 p,
+.fixed .bg-gray-800 label,
+.fixed .rounded-2xl h3,
+.fixed .rounded-2xl p,
+.fixed .rounded-2xl label {
+	color: #212529 !important;
+}
+
+/* User info box in modals */
+.bg-gray-700.rounded-lg {
+	background-color: #f8f9fa !important;
+	color: #212529 !important;
+}
+
+/* Button text colors - override */
+button[disabled] {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+/* Password strength text */
+.text-xs {
+	color: #6c757d !important;
+}
+
+/* Checkmark icons */
+.text-green-500 {
+	color: #28a745 !important;
+}
+
+.text-gray-500 {
+	color: #6c757d !important;
+}
+
+/* Background decorations - remove or make light */
+.absolute.inset-0 {
+	background: transparent !important;
+}
+
+.animate-blob {
+	display: none !important;
+}
+
+/* Ensure all backgrounds are light */
+* {
+	background-image: none !important;
+}
+
+/* Override any remaining dark backgrounds */
+[class*="bg-gray-9"] {
+	background-color: #f8f9fa !important;
+}
+
+[class*="bg-gray-8"] {
+	background-color: #ffffff !important;
+}
+
+/* Page wrapper backgrounds */
+.relative.overflow-hidden {
+	background-color: #f8f9fa !important;
+}
+
+/* Remove any shadow overlays */
+.bg-opacity-20,
+.bg-opacity-30,
+.bg-opacity-50:not(button) {
+	background-color: rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Card shadows should be subtle */
+.shadow-xl,
+.shadow-2xl {
+	box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+}
+
+/* Ensure inputs are readable */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+textarea,
+select {
+	background-color: #ffffff !important;
+	color: #212529 !important;
+	border: 1px solid #dee2e6 !important;
+	box-sizing: border-box !important;
+	vertical-align: middle !important;
+}
+
+/* Input in flex containers should align with buttons */
+.flex input,
+form input {
+	align-self: center;
+	flex-shrink: 0;
+}
+
+/* Remove any gradient backgrounds globally */
+[class*="gradient"] {
+	background-image: none !important;
+	background-color: #f8f9fa !important;
+}
+
+/* ============================================ */
+/* SPACING AND LAYOUT IMPROVEMENTS */
+/* ============================================ */
+
+/* Consistent button spacing in action groups */
+.space-y-3 {
+	gap: 1rem !important; /* 16px instead of 12px */
+}
+
+.space-y-4 {
+	gap: 1.25rem !important; /* 20px for better breathing room */
+}
+
+/* Button groups - minimum spacing */
+button + button {
+	margin-top: 1rem !important;
+}
+
+/* Grid gaps for button layouts */
+.grid.gap-3 {
+	gap: 1rem !important;
+}
+
+.grid.gap-4 {
+	gap: 1.25rem !important;
+}
+
+.grid.gap-5 {
+	gap: 1.5rem !important;
+}
+
+/* Flex gaps for horizontal button groups */
+.flex.gap-2 {
+	gap: 0.75rem !important; /* 12px */
+}
+
+.flex.gap-3 {
+	gap: 1rem !important; /* 16px */
+}
+
+.flex.gap-4 {
+	gap: 1.25rem !important; /* 20px */
+}
+
+/* Padding for better button appearance */
+button {
+	padding: 0.75rem 1.5rem !important; /* 12px 24px */
+	min-height: 44px; /* Touch-friendly minimum */
+}
+
+button.py-2 {
+	padding-top: 0.625rem !important;
+	padding-bottom: 0.625rem !important;
+}
+
+button.py-3 {
+	padding-top: 0.875rem !important;
+	padding-bottom: 0.875rem !important;
+}
+
+button.px-4 {
+	padding-left: 1.25rem !important;
+	padding-right: 1.25rem !important;
+}
+
+button.px-6 {
+	padding-left: 1.75rem !important;
+	padding-right: 1.75rem !important;
+}
+
+/* Card spacing improvements */
+.p-6 {
+	padding: 2rem !important; /* 32px instead of 24px */
+}
+
+.p-8 {
+	padding: 2.5rem !important; /* 40px instead of 32px */
+}
+
+/* Section margins */
+.mb-8 {
+	margin-bottom: 2.5rem !important; /* 40px instead of 32px */
+}
+
+.mb-6 {
+	margin-bottom: 2rem !important; /* 32px instead of 24px */
+}
+
+/* Space between info items */
+.space-y-5 > * + * {
+	margin-top: 1.5rem !important; /* 24px for profile info */
+}
+
+/* Dashboard quick actions spacing */
+.max-w-4xl .space-y-4 > * + * {
+	margin-top: 1.25rem !important;
+}
+
+/* Better visual hierarchy with spacing */
+h2 + p {
+	margin-top: 0.5rem !important;
+}
+
+h3 + div {
+	margin-top: 1rem !important;
+}
+
+/* Icon spacing inside buttons */
+button svg {
+	margin-right: 0.5rem;
+}
+
+button.flex.items-center.gap-2 svg {
+	margin-right: 0;
+}
+
+/* Link button full width spacing */
+a button,
+a > button {
+	display: block;
+	width: 100%;
+}
+
+/* Form field spacing */
+.space-y-6 > * + * {
+	margin-top: 1.75rem !important;
+}
+
+/* Consistent border radius for modern look */
+button {
+	border-radius: 0.5rem !important; /* 8px */
+}
+
+.rounded-lg {
+	border-radius: 0.75rem !important; /* 12px */
+}
+
+.rounded-xl {
+	border-radius: 1rem !important; /* 16px */
+}
+
+.rounded-2xl {
+	border-radius: 1.25rem !important; /* 20px */
+}
+
+/* ============================================ */
+/* BUTTON ALIGNMENT AND CONSISTENCY */
+/* ============================================ */
+
+/* Ensure all buttons align properly */
+button,
+a button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	vertical-align: middle;
+	line-height: 1.5;
+	text-align: center;
+	box-sizing: border-box;
+}
+
+/* Force consistent button heights and sizing */
+button.px-6.py-3 {
+	min-height: 44px !important;
+	height: 44px !important;
+	padding-top: 0.75rem !important;
+	padding-bottom: 0.75rem !important;
+	padding-left: 1.5rem !important;
+	padding-right: 1.5rem !important;
+}
+
+/* Ensure inline styles take precedence */
+button[style*="height: 44px"] {
+	height: 44px !important;
+	min-height: 44px !important;
+	max-height: 44px !important;
+	line-height: normal !important;
+}
+
+/* Input height consistency */
+input[style*="height: 44px"] {
+	height: 44px !important;
+	min-height: 44px !important;
+	max-height: 44px !important;
+}
+
+button.px-6.py-4,
+button.px-6.py-5 {
+	min-height: 80px !important;
+	height: auto;
+}
+
+/* Ensure icons and text align vertically */
+button svg {
+	flex-shrink: 0;
+	vertical-align: middle;
+}
+
+button .text-left {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: flex-start;
+}
+
+/* Grid button consistency */
+.grid button {
+	width: 100%;
+	height: 100%;
+	min-height: inherit;
+}
+
+/* Flex button groups - same height */
+.flex button {
+	flex: 0 0 auto;
+	align-self: stretch;
+}
+
+/* Form button groups */
+form button,
+form .flex button {
+	align-self: center;
+}
+
+/* Motion buttons inherit sizing */
+button[class*="motion"] {
+	min-height: inherit !important;
+}
+
+/* Ensure all buttons in same row have same height */
+.grid > button,
+.grid > * > button,
+.flex > button,
+.flex > * > button {
+	align-items: center;
+}
+
+/* Font consistency for buttons */
+button {
+	font-weight: 600 !important; /* semibold */
+	letter-spacing: 0.025em;
+	font-size: 1rem; /* 16px */
+}
+
+/* Button text should not wrap unless necessary */
+button {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* Remove conflicting shadows from Tailwind */
+button.shadow {
+	box-shadow: none !important;
+}
+
+/* Consistent border treatment */
+button[style*="border"] {
+	border-width: 1px !important;
+	border-style: solid !important;
+}
+
+/* Buttons without explicit border get default */
+button:not([style*="border"]) {
+	border: 1px solid transparent !important;
+}
+
+/* Allow wrapping for buttons with descriptions */
+button .text-xs {
+	white-space: normal;
+}
+
+/* Consistent gap between icon and text */
+button.gap-2 {
+	gap: 0.5rem !important;
+}
+
+button.gap-3 {
+	gap: 0.75rem !important;
+}

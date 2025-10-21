@@ -38,16 +38,22 @@ const auditLogSchema = new mongoose.Schema(
 		userAgent: {
 			type: String,
 		},
-		status: {
-			type: String,
-			enum: ["SUCCESS", "FAILED"],
-			default: "SUCCESS",
-		},
+	status: {
+		type: String,
+		enum: ["SUCCESS", "FAILED"],
+		default: "SUCCESS",
 	},
-	{ timestamps: true }
-);
-
-// Index for faster queries
+	isDeleted: {
+		type: Boolean,
+		default: false,
+	},
+	deletedAt: {
+		type: Date,
+		default: null,
+	},
+},
+{ timestamps: true }
+);// Index for faster queries
 auditLogSchema.index({ userId: 1, createdAt: -1 });
 auditLogSchema.index({ action: 1, createdAt: -1 });
 

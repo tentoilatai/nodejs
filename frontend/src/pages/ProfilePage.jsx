@@ -31,7 +31,7 @@ const ProfilePage = () => {
 
 	if (isLoading) {
 		return (
-			<div className='min-h-screen flex items-center justify-center' style={{ backgroundColor: colors.bgDark }}>
+			<div className='min-h-screen flex items-center justify-center' style={{ backgroundColor: colors.gray100 }}>
 				<CircularProgress size={64} style={{ color: colors.primary }} />
 			</div>
 		);
@@ -42,16 +42,17 @@ const ProfilePage = () => {
 	}
 
 	return (
-		<div className='min-h-screen flex items-center justify-center relative overflow-hidden p-4' style={{ backgroundColor: colors.bgDark }}>
+		<div className='min-h-screen flex items-center justify-center relative overflow-hidden p-8' style={{ backgroundColor: colors.gray100 }}>
 			<motion.div
 				initial={{ opacity: 0, y: 20 }}
 				animate={{ opacity: 1, y: 0 }}
 				transition={{ duration: 0.5 }}
-				className='max-w-4xl w-full bg-gray-800 bg-opacity-50 backdrop-filter backdrop-blur-xl rounded-2xl shadow-xl overflow-hidden relative z-10'
+				className='max-w-4xl w-full rounded-2xl shadow-xl overflow-hidden'
+				style={{ backgroundColor: colors.bgCard, border: `1px solid ${colors.border}` }}
 			>
 				{/* Header */}
-				<div className='p-6' style={{ backgroundColor: colors.primary }}>
-					<h2 className='text-3xl font-bold text-white text-center'>My Profile</h2>
+				<div className='p-8' style={{ backgroundColor: colors.primary }}>
+					<h2 className='text-3xl font-bold text-center' style={{ color: colors.textLight }}>My Profile</h2>
 				</div>
 
 				<div className='p-8'>
@@ -59,38 +60,38 @@ const ProfilePage = () => {
 					<div className='flex flex-col md:flex-row gap-8 mb-8'>
 						{/* Avatar */}
 						<div className='flex flex-col items-center'>
-							<div className='w-32 h-32 rounded-full overflow-hidden bg-gray-700 flex items-center justify-center' style={{ border: `4px solid ${colors.primary}` }}>
+							<div className='w-32 h-32 rounded-full overflow-hidden flex items-center justify-center' style={{ backgroundColor: colors.gray200, border: `4px solid ${colors.primary}` }}>
 								{profile.avatar ? (
 									<img src={profile.avatar} alt='Avatar' className='w-full h-full object-cover' />
 								) : (
-									<PersonIcon style={{ fontSize: 64, color: colors.gray400 }} />
+									<PersonIcon style={{ fontSize: 64, color: colors.gray500 }} />
 								)}
 							</div>
 							{profile.role && (
-								<div className='mt-3 px-4 py-1 rounded-full' style={{ backgroundColor: colors.primary }}>
-									<span className='text-white font-semibold capitalize'>{profile.role}</span>
+								<div className='mt-4 px-4 py-1 rounded-full' style={{ backgroundColor: colors.primary }}>
+									<span style={{ color: colors.textLight }} className='font-semibold capitalize'>{profile.role}</span>
 								</div>
 							)}
 						</div>
 
 						{/* Info */}
-						<div className='flex-1 space-y-4'>
+						<div className='flex-1 space-y-5'>
 							<div className='flex items-start gap-3'>
 								<PersonIcon style={{ fontSize: 20, color: colors.primary, marginTop: 4 }} />
 								<div>
-									<p className='text-gray-400 text-sm'>Name</p>
-									<p className='text-white text-lg font-medium'>{profile.name}</p>
+									<p className='text-sm' style={{ color: colors.textSecondary }}>Name</p>
+									<p className='text-lg font-medium' style={{ color: colors.textPrimary }}>{profile.name}</p>
 								</div>
 							</div>
 
 							<div className='flex items-start gap-3'>
 								<EmailIcon style={{ fontSize: 20, color: colors.primary, marginTop: 4 }} />
 								<div>
-									<p className='text-gray-400 text-sm'>Email</p>
-									<p className='text-white text-lg'>{profile.email}</p>
+									<p className='text-sm' style={{ color: colors.textSecondary }}>Email</p>
+									<p className='text-lg' style={{ color: colors.textPrimary }}>{profile.email}</p>
 									{profile.isVerified && (
-										<span className='inline-block mt-1 px-2 py-1 text-xs rounded' style={{ backgroundColor: `${colors.success}33`, color: colors.success }}>
-											Verified
+										<span className='inline-block mt-1 px-2 py-1 text-xs rounded' style={{ backgroundColor: `${colors.success}22`, color: colors.success, border: `1px solid ${colors.success}` }}>
+											✓ Verified
 										</span>
 									)}
 								</div>
@@ -100,8 +101,8 @@ const ProfilePage = () => {
 								<div className='flex items-start gap-3'>
 									<PersonIcon style={{ fontSize: 20, color: colors.primary, marginTop: 4 }} />
 									<div>
-										<p className='text-gray-400 text-sm'>Bio</p>
-										<p className='text-white'>{profile.bio}</p>
+										<p className='text-sm' style={{ color: colors.textSecondary }}>Bio</p>
+										<p style={{ color: colors.textPrimary }}>{profile.bio}</p>
 									</div>
 								</div>
 							)}
@@ -109,8 +110,8 @@ const ProfilePage = () => {
 							<div className='flex items-start gap-3'>
 								<CalendarTodayIcon style={{ fontSize: 20, color: colors.primary, marginTop: 4 }} />
 								<div>
-									<p className='text-gray-400 text-sm'>Member Since</p>
-									<p className='text-white'>{formatDate(profile.createdAt)}</p>
+									<p className='text-sm' style={{ color: colors.textSecondary }}>Member Since</p>
+									<p style={{ color: colors.textPrimary }}>{formatDate(profile.createdAt)}</p>
 								</div>
 							</div>
 
@@ -118,8 +119,8 @@ const ProfilePage = () => {
 								<div className='flex items-start gap-3'>
 									<CalendarTodayIcon style={{ fontSize: 20, color: colors.primary, marginTop: 4 }} />
 									<div>
-										<p className='text-gray-400 text-sm'>Last Login</p>
-										<p className='text-white'>{formatDate(profile.lastLogin)}</p>
+										<p className='text-sm' style={{ color: colors.textSecondary }}>Last Login</p>
+										<p style={{ color: colors.textPrimary }}>{formatDate(profile.lastLogin)}</p>
 									</div>
 								</div>
 							)}
@@ -135,13 +136,13 @@ const ProfilePage = () => {
 					)}
 
 					{/* Action Buttons */}
-					<div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8'>
+					<div className='grid grid-cols-1 md:grid-cols-2 gap-5 mb-8'>
 						<motion.button
 							whileHover={{ scale: 1.02 }}
 							whileTap={{ scale: 0.98 }}
 							onClick={() => setShowEditModal(true)}
-							className='flex items-center justify-center gap-2 text-white font-bold py-3 px-4 rounded-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-900 transition duration-200'
-							style={{ backgroundColor: colors.primary }}
+							className='flex items-center justify-center gap-2 font-semibold py-3 px-6 rounded-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 transition duration-200'
+							style={{ backgroundColor: colors.primary, color: colors.textLight, focusRingColor: colors.primary }}
 							onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.primaryHover}
 							onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.primary}
 						>
@@ -153,10 +154,10 @@ const ProfilePage = () => {
 							whileHover={{ scale: 1.02 }}
 							whileTap={{ scale: 0.98 }}
 							onClick={() => setShowPasswordModal(true)}
-							className='flex items-center justify-center gap-2 text-white font-bold py-3 px-4 rounded-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-900 transition duration-200'
-							style={{ backgroundColor: colors.gray700 }}
-							onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.gray600}
-							onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.gray700}
+							className='flex items-center justify-center gap-2 font-semibold py-3 px-6 rounded-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 transition duration-200'
+							style={{ backgroundColor: colors.warning, color: colors.textLight, focusRingColor: colors.warning }}
+							onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#e0a800'}
+							onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.warning}
 						>
 							<VpnKeyIcon style={{ fontSize: 20 }} />
 							Change Password
@@ -166,9 +167,9 @@ const ProfilePage = () => {
 							<motion.button
 								whileHover={{ scale: 1.02 }}
 								whileTap={{ scale: 0.98 }}
-								className='w-full flex items-center justify-center gap-2 text-white font-bold py-3 px-4 rounded-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-900 transition duration-200'
-								style={{ backgroundColor: colors.info }}
-								onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.infoDark || '#138496'}
+								className='w-full flex items-center justify-center gap-2 font-semibold py-3 px-6 rounded-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 transition duration-200'
+								style={{ backgroundColor: colors.info, color: colors.textLight, focusRingColor: colors.info }}
+								onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#138496'}
 								onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.info}
 							>
 								<SecurityIcon style={{ fontSize: 20 }} />
@@ -180,10 +181,10 @@ const ProfilePage = () => {
 							<motion.button
 								whileHover={{ scale: 1.02 }}
 								whileTap={{ scale: 0.98 }}
-								className='w-full flex items-center justify-center gap-2 text-white font-bold py-3 px-4 rounded-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-900 transition duration-200'
-								style={{ backgroundColor: '#6f42c1' }}
-								onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#5a32a3'}
-								onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#6f42c1'}
+								className='w-full flex items-center justify-center gap-2 font-semibold py-3 px-6 rounded-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 transition duration-200'
+								style={{ backgroundColor: colors.success, color: colors.textLight, focusRingColor: colors.success }}
+								onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#218838'}
+								onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.success}
 							>
 								<HistoryIcon style={{ fontSize: 20 }} />
 								Login History
@@ -192,14 +193,14 @@ const ProfilePage = () => {
 					</div>
 
 					{/* Danger Zone */}
-					<div className='border-t pt-6' style={{ borderColor: colors.border }}>
-						<h3 className='font-semibold mb-3' style={{ color: colors.danger }}>Danger Zone</h3>
+					<div className='border-t pt-8 mt-4' style={{ borderColor: colors.border }}>
+						<h3 className='text-lg font-semibold mb-4' style={{ color: colors.danger }}>⚠️ Danger Zone</h3>
 						<motion.button
 							whileHover={{ scale: 1.02 }}
 							whileTap={{ scale: 0.98 }}
 							onClick={() => setShowDeleteModal(true)}
-							className='flex items-center gap-2 text-white font-bold py-2 px-4 rounded-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-900 transition duration-200'
-							style={{ backgroundColor: colors.danger }}
+							className='flex items-center gap-2 font-semibold py-3 px-6 rounded-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 transition duration-200'
+							style={{ backgroundColor: colors.danger, color: colors.textLight, focusRingColor: colors.danger }}
 							onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#c82333'}
 							onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.danger}
 						>

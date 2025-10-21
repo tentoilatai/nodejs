@@ -2,8 +2,17 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useProfileStore } from "../store/profileStore";
 import { useNavigate } from "react-router-dom";
-import { History, CheckCircle, XCircle, MapPin, Clock, ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
+import HistoryIcon from '@mui/icons-material/History';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import CancelIcon from '@mui/icons-material/Cancel';
+import LocationOnIcon from '@mui/icons-material/LocationOn';
+import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import CircularProgress from '@mui/material/CircularProgress';
 import { formatDate } from "../utils/date";
+import colors from "../styles/colors";
 
 const LoginHistoryPage = () => {
 	const { loginHistory, getLoginHistory, isLoading } = useProfileStore();
@@ -33,29 +42,23 @@ const LoginHistoryPage = () => {
 	};
 
 	const getStatusColor = (status) => {
-		return status === "SUCCESS" ? "text-green-400" : "text-red-400";
+		return status === "SUCCESS" ? colors.success : colors.danger;
 	};
 
 	const getStatusIcon = (status) => {
-		return status === "SUCCESS" ? CheckCircle : XCircle;
+		return status === "SUCCESS" ? CheckCircleIcon : CancelIcon;
 	};
 
 	if (isLoading && loginHistory.length === 0) {
 		return (
-			<div className='min-h-screen flex items-center justify-center'>
-				<div className='animate-spin rounded-full h-16 w-16 border-b-2 border-green-500'></div>
+			<div className='min-h-screen flex items-center justify-center' style={{ backgroundColor: colors.bgDark }}>
+				<CircularProgress size={64} style={{ color: colors.primary }} />
 			</div>
 		);
 	}
 
 	return (
-		<div className='min-h-screen bg-gradient-to-br from-gray-900 via-green-900 to-emerald-900 flex items-center justify-center relative overflow-hidden p-4'>
-			{/* Background decorations */}
-			<div className='absolute inset-0 overflow-hidden'>
-				<div className='absolute -top-40 -left-40 w-80 h-80 bg-green-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob'></div>
-				<div className='absolute -bottom-40 -right-40 w-80 h-80 bg-emerald-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-2000'></div>
-			</div>
-
+		<div className='min-h-screen flex items-center justify-center relative overflow-hidden p-4' style={{ backgroundColor: colors.bgDark }}>
 			<motion.div
 				initial={{ opacity: 0, y: 20 }}
 				animate={{ opacity: 1, y: 0 }}
@@ -63,16 +66,18 @@ const LoginHistoryPage = () => {
 				className='max-w-5xl w-full bg-gray-800 bg-opacity-50 backdrop-filter backdrop-blur-xl rounded-2xl shadow-xl overflow-hidden relative z-10'
 			>
 				{/* Header */}
-				<div className='bg-gradient-to-r from-green-500 to-emerald-600 p-6'>
+				<div className='p-6' style={{ backgroundColor: colors.primary }}>
 					<div className='flex items-center gap-4'>
 						<button
 							onClick={() => navigate("/profile")}
-							className='text-white hover:bg-white hover:bg-opacity-20 p-2 rounded-lg transition-colors'
+							className='text-white p-2 rounded-lg transition-colors'
+							onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.2)'}
+							onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
 						>
-							<ArrowLeft className='w-6 h-6' />
+							<ArrowBackIcon style={{ fontSize: 24 }} />
 						</button>
 						<div className='flex items-center gap-3'>
-							<History className='w-8 h-8 text-white' />
+							<HistoryIcon style={{ fontSize: 32, color: 'white' }} />
 							<h2 className='text-3xl font-bold text-white'>Login History</h2>
 						</div>
 					</div>
@@ -94,7 +99,7 @@ const LoginHistoryPage = () => {
 							<div className='overflow-x-auto'>
 								<table className='w-full'>
 									<thead>
-										<tr className='border-b border-gray-700'>
+										<tr style={{ borderBottom: `1px solid ${colors.border}` }}>
 											<th className='text-left py-3 px-4 text-gray-300 font-semibold'>Status</th>
 											<th className='text-left py-3 px-4 text-gray-300 font-semibold'>Date & Time</th>
 											<th className='text-left py-3 px-4 text-gray-300 font-semibold'>Location</th>
@@ -110,24 +115,27 @@ const LoginHistoryPage = () => {
 													key={log._id}
 													initial={{ opacity: 0 }}
 													animate={{ opacity: 1 }}
-													className='border-b border-gray-700 hover:bg-gray-700 hover:bg-opacity-30 transition-colors'
+													className='transition-colors'
+													style={{ borderBottom: `1px solid ${colors.border}` }}
+													onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(55, 65, 81, 0.3)'}
+													onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
 												>
 													<td className='py-4 px-4'>
 														<div className='flex items-center gap-2'>
-															<StatusIcon className={`w-5 h-5 ${getStatusColor(log.status)}`} />
-															<span className={`font-medium ${getStatusColor(log.status)}`}>{log.status}</span>
+															<StatusIcon style={{ fontSize: 20, color: getStatusColor(log.status) }} />
+															<span className='font-medium' style={{ color: getStatusColor(log.status) }}>{log.status}</span>
 														</div>
 													</td>
 													<td className='py-4 px-4 text-gray-300'>
 														<div className='flex items-center gap-2'>
-															<Clock className='w-4 h-4 text-gray-400' />
+															<AccessTimeIcon style={{ fontSize: 16, color: colors.gray400 }} />
 															{formatDate(log.createdAt)}
 														</div>
 													</td>
 													<td className='py-4 px-4 text-gray-300'>
 														{log.details?.location ? (
 															<div className='flex items-center gap-2'>
-																<MapPin className='w-4 h-4 text-gray-400' />
+																<LocationOnIcon style={{ fontSize: 16, color: colors.gray400 }} />
 																{log.details.location}
 															</div>
 														) : (
@@ -161,7 +169,7 @@ const LoginHistoryPage = () => {
 										disabled={currentPage === 1}
 										className='p-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors'
 									>
-										<ChevronLeft className='w-5 h-5' />
+										<ChevronLeftIcon style={{ fontSize: 20 }} />
 									</motion.button>
 
 									<div className='flex gap-2'>
@@ -179,11 +187,17 @@ const LoginHistoryPage = () => {
 														whileHover={{ scale: 1.05 }}
 														whileTap={{ scale: 0.95 }}
 														onClick={() => handlePageChange(page)}
-														className={`px-4 py-2 rounded-lg font-semibold transition-colors ${
-															page === currentPage
-																? "bg-green-500 text-white"
-																: "bg-gray-700 hover:bg-gray-600 text-gray-300"
-														}`}
+														className={`px-4 py-2 rounded-lg font-semibold transition-colors`}
+														style={{
+															backgroundColor: page === currentPage ? colors.primary : colors.gray700,
+															color: page === currentPage ? 'white' : colors.gray300
+														}}
+														onMouseEnter={(e) => {
+															if (page !== currentPage) e.currentTarget.style.backgroundColor = colors.gray600;
+														}}
+														onMouseLeave={(e) => {
+															if (page !== currentPage) e.currentTarget.style.backgroundColor = colors.gray700;
+														}}
 													>
 														{page}
 													</motion.button>
@@ -206,7 +220,7 @@ const LoginHistoryPage = () => {
 										disabled={currentPage === totalPages}
 										className='p-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors'
 									>
-										<ChevronRight className='w-5 h-5' />
+										<ChevronRightIcon style={{ fontSize: 20 }} />
 									</motion.button>
 								</div>
 							)}
@@ -214,8 +228,8 @@ const LoginHistoryPage = () => {
 					)}
 
 					{/* Security tip */}
-					<div className='mt-8 p-4 bg-yellow-500 bg-opacity-20 border border-yellow-500 rounded-lg'>
-						<p className='text-yellow-300 text-sm'>
+					<div className='mt-8 p-4 rounded-lg' style={{ backgroundColor: `${colors.warning}33`, border: `1px solid ${colors.warning}` }}>
+						<p className='text-sm' style={{ color: colors.warning }}>
 							⚠️ <strong>Security Alert:</strong> If you see any failed login attempts or unrecognized successful
 							logins, change your password immediately and enable two-factor authentication.
 						</p>

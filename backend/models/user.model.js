@@ -47,13 +47,24 @@ const userSchema = new mongoose.Schema(
 		resetPasswordExpiresAt: Date,
 		verificationToken: String,
 		verificationTokenExpiresAt: Date,
-		twoFactorEnabled: {
-			type: Boolean,
-			default: false,
-		},
-		twoFactorSecret: String,
+	twoFactorEnabled: {
+		type: Boolean,
+		default: false,
 	},
-	{ timestamps: true }
-);
-
-export const User = mongoose.model("User", userSchema);
+	twoFactorSecret: String,
+	isDeleted: {
+		type: Boolean,
+		default: false,
+	},
+	deletedAt: {
+		type: Date,
+		default: null,
+	},
+	deletedBy: {
+		type: mongoose.Schema.Types.ObjectId,
+		ref: "User",
+		default: null,
+	},
+},
+{ timestamps: true }
+);export const User = mongoose.model("User", userSchema);

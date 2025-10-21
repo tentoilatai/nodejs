@@ -3,11 +3,12 @@ import { Session } from "../models/session.model.js";
 import { AuditLog } from "../models/auditLog.model.js";
 import bcryptjs from "bcryptjs";
 import { isValidBase64Image, validateImageSize } from "../utils/imageHelper.js";
+import { sendAccountDeletedEmail } from "../mailtrap/emails.js";
 
 // Get current user profile
 export const getProfile = async (req, res) => {
 	try {
-		const user = await User.findById(req.userId).select("-password -twoFactorSecret");
+		const user = await User.findOne({ _id: req.userId, isDeleted: false }).select("-password -twoFactorSecret");
 		
 		if (!user) {
 			return res.status(404).json({ success: false, message: "User not found" });
@@ -125,7 +126,7 @@ export const changePassword = async (req, res) => {
 	}
 };
 
-// Delete account
+// Delete account - SOFT DELETE
 export const deleteAccount = async (req, res) => {
 	const { password } = req.body;
 
@@ -143,14 +144,60 @@ export const deleteAccount = async (req, res) => {
 			return res.status(404).json({ success: false, message: "User not found" });
 		}
 
+		// Check if already deleted
+		if (user.isDeleted) {
+			return res.status(400).json({
+				success: false,
+				message: "Account is already deleted",
+			});
+		}
+
 		// Verify password
 		const isPasswordValid = await bcryptjs.compare(password, user.password);
 		if (!isPasswordValid) {
 			return res.status(400).json({ success: false, message: "Incorrect password" });
 		}
 
-		// Delete user
-		await User.findByIdAndDelete(req.userId);
+		// Soft delete user - mark as deleted instead of removing
+		user.isDeleted = true;
+		user.deletedAt = new Date();
+		user.deletedBy = req.userId; // Self-deletion
+		await user.save();
+
+		// Soft delete all user's sessions
+		await Session.updateMany(
+			{ userId: req.userId, isDeleted: false },
+			{ 
+				$set: { 
+					isDeleted: true, 
+					deletedAt: new Date(),
+					isActive: false 
+				} 
+			}
+		);
+
+		// Log the account deletion
+		await AuditLog.create({
+			userId: req.userId,
+			action: "ACCOUNT_DELETE",
+			details: "User deleted their own account",
+			ipAddress: req.ip,
+			userAgent: req.headers["user-agent"],
+			status: "SUCCESS",
+		});
+
+		// Send email notification
+		try {
+			await sendAccountDeletedEmail(
+				user.email,
+				user.name,
+				`${user.name} (Self)`,
+				"User requested account deletion"
+			);
+		} catch (emailError) {
+			console.error("Failed to send account deleted email:", emailError);
+			// Continue even if email fails
+		}
 
 		// Clear cookie
 		res.clearCookie("token");
@@ -171,6 +218,7 @@ export const getActiveSessions = async (req, res) => {
 		const sessions = await Session.find({
 			userId: req.userId,
 			isActive: true,
+			isDeleted: false,
 			expiresAt: { $gt: new Date() },
 		}).sort({ lastActivity: -1 });
 
@@ -184,7 +232,7 @@ export const getActiveSessions = async (req, res) => {
 	}
 };
 
-// Logout specific session
+// Logout specific session - SOFT DELETE
 export const logoutSession = async (req, res) => {
 	try {
 		const { sessionId } = req.params;
@@ -192,6 +240,7 @@ export const logoutSession = async (req, res) => {
 		const session = await Session.findOne({
 			_id: sessionId,
 			userId: req.userId,
+			isDeleted: false,
 		});
 
 		if (!session) {
@@ -199,6 +248,8 @@ export const logoutSession = async (req, res) => {
 		}
 
 		session.isActive = false;
+		session.isDeleted = true;
+		session.deletedAt = new Date();
 		await session.save();
 
 		res.status(200).json({
@@ -211,7 +262,7 @@ export const logoutSession = async (req, res) => {
 	}
 };
 
-// Logout all sessions except current
+// Logout all sessions except current - SOFT DELETE
 export const logoutAllSessions = async (req, res) => {
 	try {
 		const currentToken = req.cookies.token;
@@ -221,9 +272,14 @@ export const logoutAllSessions = async (req, res) => {
 				userId: req.userId,
 				token: { $ne: currentToken },
 				isActive: true,
+				isDeleted: false,
 			},
 			{
-				$set: { isActive: false },
+				$set: { 
+					isActive: false,
+					isDeleted: true,
+					deletedAt: new Date()
+				},
 			}
 		);
 
@@ -247,6 +303,7 @@ export const getLoginHistory = async (req, res) => {
 		const history = await AuditLog.find({
 			userId: req.userId,
 			action: "LOGIN",
+			isDeleted: false,
 		})
 			.sort({ createdAt: -1 })
 			.skip(skip)
@@ -255,6 +312,7 @@ export const getLoginHistory = async (req, res) => {
 		const total = await AuditLog.countDocuments({
 			userId: req.userId,
 			action: "LOGIN",
+			isDeleted: false,
 		});
 
 		res.status(200).json({

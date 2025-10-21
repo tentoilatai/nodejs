@@ -18,7 +18,7 @@ export const signup = async (req, res) => {
 			throw new Error("All fields are required");
 		}
 
-		const userAlreadyExists = await User.findOne({ email });
+		const userAlreadyExists = await User.findOne({ email, isDeleted: false });
 		console.log("userAlreadyExists", userAlreadyExists);
 
 		if (userAlreadyExists) {
@@ -62,6 +62,7 @@ export const verifyEmail = async (req, res) => {
 		const user = await User.findOne({
 			verificationToken: code,
 			verificationTokenExpiresAt: { $gt: Date.now() },
+			isDeleted: false,
 		});
 
 		if (!user) {
@@ -95,6 +96,15 @@ export const login = async (req, res) => {
 		const user = await User.findOne({ email });
 		if (!user) {
 			return res.status(400).json({ success: false, message: "Invalid credentials" });
+		}
+		
+		// Check if user is deleted
+		if (user.isDeleted) {
+			return res.status(403).json({ 
+				success: false, 
+				message: "This account has been deleted. Please contact support if you believe this is an error.",
+				isDeleted: true
+			});
 		}
 		
 		// Check if user is banned
@@ -138,7 +148,7 @@ export const logout = async (req, res) => {
 export const forgotPassword = async (req, res) => {
 	const { email } = req.body;
 	try {
-		const user = await User.findOne({ email });
+		const user = await User.findOne({ email, isDeleted: false });
 
 		if (!user) {
 			return res.status(400).json({ success: false, message: "User not found" });
@@ -171,6 +181,7 @@ export const resetPassword = async (req, res) => {
 		const user = await User.findOne({
 			resetPasswordToken: token,
 			resetPasswordExpiresAt: { $gt: Date.now() },
+			isDeleted: false,
 		});
 
 		if (!user) {
@@ -199,6 +210,16 @@ export const checkAuth = async (req, res) => {
 		const user = await User.findById(req.userId).select("-password");
 		if (!user) {
 			return res.status(400).json({ success: false, message: "User not found" });
+		}
+		
+		// Check if user is deleted
+		if (user.isDeleted) {
+			res.clearCookie("token");
+			return res.status(403).json({ 
+				success: false, 
+				message: "This account has been deleted. Please contact support if you believe this is an error.",
+				isDeleted: true
+			});
 		}
 		
 		// Check if user is banned

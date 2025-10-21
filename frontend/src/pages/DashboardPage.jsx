@@ -104,7 +104,7 @@ const DashboardPage = () => {
 							transition={{ delay: 0.3 }}
 						>
 							<h3 className='text-lg font-semibold mb-4' style={{ color: colors.textPrimary }}>Quick Actions</h3>
-							<div className='space-y-3'>
+							<div className='space-y-4'>
 								<Link to='/profile'>
 									<motion.button
 										whileHover={{ scale: 1.02 }}

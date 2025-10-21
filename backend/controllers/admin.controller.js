@@ -1,6 +1,15 @@
 import { User } from "../models/user.model.js";
 import { AuditLog } from "../models/auditLog.model.js";
+import { Session } from "../models/session.model.js";
 import bcryptjs from "bcryptjs";
+import { 
+	sendAccountCreatedByAdminEmail,
+	sendUserBannedEmail,
+	sendUserUnbannedEmail,
+	sendAccountDeletedEmail,
+	sendRoleChangedEmail,
+	sendPasswordResetByAdminEmail
+} from "../mailtrap/emails.js";
 
 // Create new user (Admin only)
 export const createUser = async (req, res) => {
@@ -11,8 +20,8 @@ export const createUser = async (req, res) => {
 			return res.status(400).json({ success: false, message: "All fields are required" });
 		}
 
-		// Check if user already exists
-		const userExists = await User.findOne({ email });
+		// Check if active user already exists (not deleted)
+		const userExists = await User.findOne({ email, isDeleted: false });
 		if (userExists) {
 			return res.status(400).json({ success: false, message: "User already exists" });
 		}
@@ -31,6 +40,23 @@ export const createUser = async (req, res) => {
 
 		await user.save();
 
+		// Get admin info
+		const admin = await User.findById(req.userId);
+		const createdByName = admin ? `${admin.name} (${admin.email})` : "System Administrator";
+
+		// Send email notification to new user
+		try {
+			await sendAccountCreatedByAdminEmail(
+				user.email,
+				user.name,
+				user.role,
+				createdByName
+			);
+		} catch (emailError) {
+			console.error("Failed to send account creation email:", emailError);
+			// Continue even if email fails
+		}
+
 		res.status(201).json({
 			success: true,
 			message: "User created successfully",
@@ -48,15 +74,16 @@ export const createUser = async (req, res) => {
 // Get dashboard statistics
 export const getDashboardStats = async (req, res) => {
 	try {
-		const totalUsers = await User.countDocuments();
-		const verifiedUsers = await User.countDocuments({ isVerified: true });
-		const bannedUsers = await User.countDocuments({ isBanned: true });
+		const totalUsers = await User.countDocuments({ isDeleted: false });
+		const verifiedUsers = await User.countDocuments({ isVerified: true, isDeleted: false });
+		const bannedUsers = await User.countDocuments({ isBanned: true, isDeleted: false });
 		
 		// Users registered in last 7 days
 		const sevenDaysAgo = new Date();
 		sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 		const newUsersThisWeek = await User.countDocuments({
 			createdAt: { $gte: sevenDaysAgo },
+			isDeleted: false,
 		});
 
 		// Users registered in last 30 days
@@ -64,10 +91,12 @@ export const getDashboardStats = async (req, res) => {
 		thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 		const newUsersThisMonth = await User.countDocuments({
 			createdAt: { $gte: thirtyDaysAgo },
+			isDeleted: false,
 		});
 
 		// Role distribution
 		const roleDistribution = await User.aggregate([
+			{ $match: { isDeleted: false } },
 			{ $group: { _id: "$role", count: { $sum: 1 } } },
 		]);
 
@@ -94,7 +123,7 @@ export const getAllUsers = async (req, res) => {
 		const { page = 1, limit = 10, search = "", role = "", isVerified = "", isBanned = "" } = req.query;
 
 		// Build filter object
-		const filter = {};
+		const filter = { isDeleted: false }; // Only show non-deleted users
 		
 		if (search) {
 			filter.$or = [
@@ -138,7 +167,7 @@ export const getUserById = async (req, res) => {
 	try {
 		const { id } = req.params;
 
-		const user = await User.findById(id).select("-password -twoFactorSecret");
+		const user = await User.findOne({ _id: id, isDeleted: false }).select("-password -twoFactorSecret");
 
 		if (!user) {
 			return res.status(404).json({ success: false, message: "User not found" });
@@ -157,7 +186,7 @@ export const updateUser = async (req, res) => {
 		const { id } = req.params;
 		const { name, email, bio, avatar, isVerified } = req.body;
 
-		const user = await User.findById(id);
+		const user = await User.findOne({ _id: id, isDeleted: false });
 
 		if (!user) {
 			return res.status(404).json({ success: false, message: "User not found" });
@@ -203,7 +232,7 @@ export const changeUserRole = async (req, res) => {
 			});
 		}
 
-		const user = await User.findById(id);
+		const user = await User.findOne({ _id: id, isDeleted: false });
 
 		if (!user) {
 			return res.status(404).json({ success: false, message: "User not found" });
@@ -225,8 +254,27 @@ export const changeUserRole = async (req, res) => {
 			});
 		}
 
+		const oldRole = user.role;
 		user.role = role;
 		await user.save();
+
+		// Get admin info
+		const admin = await User.findById(req.userId);
+		const changedByName = admin ? `${admin.name} (${admin.email})` : "System Administrator";
+
+		// Send email notification
+		try {
+			await sendRoleChangedEmail(
+				user.email,
+				user.name,
+				changedByName,
+				oldRole,
+				role
+			);
+		} catch (emailError) {
+			console.error("Failed to send role changed email:", emailError);
+			// Continue even if email fails
+		}
 
 		res.status(200).json({
 			success: true,
@@ -245,7 +293,7 @@ export const banUser = async (req, res) => {
 		const { id } = req.params;
 		const { reason } = req.body;
 
-		const user = await User.findById(id);
+		const user = await User.findOne({ _id: id, isDeleted: false });
 
 		if (!user) {
 			return res.status(404).json({ success: false, message: "User not found" });
@@ -265,6 +313,23 @@ export const banUser = async (req, res) => {
 
 		await user.save();
 
+		// Get admin info
+		const admin = await User.findById(req.userId);
+		const bannedByName = admin ? `${admin.name} (${admin.email})` : "System Administrator";
+
+		// Send email notification
+		try {
+			await sendUserBannedEmail(
+				user.email,
+				user.name,
+				bannedByName,
+				user.banReason
+			);
+		} catch (emailError) {
+			console.error("Failed to send user banned email:", emailError);
+			// Continue even if email fails
+		}
+
 		res.status(200).json({
 			success: true,
 			message: "User banned successfully",
@@ -281,7 +346,7 @@ export const unbanUser = async (req, res) => {
 	try {
 		const { id } = req.params;
 
-		const user = await User.findById(id);
+		const user = await User.findOne({ _id: id, isDeleted: false });
 
 		if (!user) {
 			return res.status(404).json({ success: false, message: "User not found" });
@@ -292,6 +357,22 @@ export const unbanUser = async (req, res) => {
 		user.bannedAt = undefined;
 
 		await user.save();
+
+		// Get admin info
+		const admin = await User.findById(req.userId);
+		const unbannedByName = admin ? `${admin.name} (${admin.email})` : "System Administrator";
+
+		// Send email notification
+		try {
+			await sendUserUnbannedEmail(
+				user.email,
+				user.name,
+				unbannedByName
+			);
+		} catch (emailError) {
+			console.error("Failed to send user unbanned email:", emailError);
+			// Continue even if email fails
+		}
 
 		res.status(200).json({
 			success: true,
@@ -304,7 +385,7 @@ export const unbanUser = async (req, res) => {
 	}
 };
 
-// Delete user (admin)
+// Delete user (admin) - SOFT DELETE
 export const deleteUser = async (req, res) => {
 	try {
 		const { id } = req.params;
@@ -313,6 +394,14 @@ export const deleteUser = async (req, res) => {
 
 		if (!user) {
 			return res.status(404).json({ success: false, message: "User not found" });
+		}
+
+		// Check if already deleted
+		if (user.isDeleted) {
+			return res.status(400).json({
+				success: false,
+				message: "User is already deleted",
+			});
 		}
 
 		// Cannot delete superadmin unless requester is superadmin
@@ -331,7 +420,51 @@ export const deleteUser = async (req, res) => {
 			});
 		}
 
-		await User.findByIdAndDelete(id);
+		// Soft delete - mark as deleted instead of removing
+		user.isDeleted = true;
+		user.deletedAt = new Date();
+		user.deletedBy = req.userId;
+		await user.save();
+
+		// Also soft delete all user's sessions
+		await Session.updateMany(
+			{ userId: id, isDeleted: false },
+			{ 
+				$set: { 
+					isDeleted: true, 
+					deletedAt: new Date(),
+					isActive: false 
+				} 
+			}
+		);
+
+		// Log the deletion
+		await AuditLog.create({
+			userId: req.userId,
+			action: "USER_DELETE",
+			targetUserId: id,
+			details: `User ${user.email} was soft deleted by admin`,
+			ipAddress: req.ip,
+			userAgent: req.headers["user-agent"],
+			status: "SUCCESS",
+		});
+
+		// Get admin info
+		const admin = await User.findById(req.userId);
+		const deletedByName = admin ? `${admin.name} (${admin.email})` : "System Administrator";
+
+		// Send email notification
+		try {
+			await sendAccountDeletedEmail(
+				user.email,
+				user.name,
+				deletedByName,
+				"Account deleted by administrator"
+			);
+		} catch (emailError) {
+			console.error("Failed to send account deleted email:", emailError);
+			// Continue even if email fails
+		}
 
 		res.status(200).json({
 			success: true,
@@ -356,7 +489,7 @@ export const resetUserPassword = async (req, res) => {
 			});
 		}
 
-		const user = await User.findById(id);
+		const user = await User.findOne({ _id: id, isDeleted: false });
 
 		if (!user) {
 			return res.status(404).json({ success: false, message: "User not found" });
@@ -375,6 +508,22 @@ export const resetUserPassword = async (req, res) => {
 
 		await user.save();
 
+		// Get admin info
+		const admin = await User.findById(req.userId);
+		const resetByName = admin ? `${admin.name} (${admin.email})` : "System Administrator";
+
+		// Send email notification
+		try {
+			await sendPasswordResetByAdminEmail(
+				user.email,
+				user.name,
+				resetByName
+			);
+		} catch (emailError) {
+			console.error("Failed to send password reset by admin email:", emailError);
+			// Continue even if email fails
+		}
+
 		res.status(200).json({
 			success: true,
 			message: "Password reset successfully",
@@ -390,7 +539,7 @@ export const getAuditLogs = async (req, res) => {
 	try {
 		const { page = 1, limit = 50, userId, action, status } = req.query;
 
-		const filter = {};
+		const filter = { isDeleted: false }; // Only show non-deleted logs
 		if (userId) filter.userId = userId;
 		if (action) filter.action = action;
 		if (status) filter.status = status;
@@ -432,6 +581,7 @@ export const getUserActivity = async (req, res) => {
 
 		const activities = await AuditLog.find({
 			$or: [{ userId: id }, { targetUserId: id }],
+			isDeleted: false,
 		})
 			.populate("userId", "name email")
 			.populate("targetUserId", "name email")
@@ -441,6 +591,7 @@ export const getUserActivity = async (req, res) => {
 
 		const total = await AuditLog.countDocuments({
 			$or: [{ userId: id }, { targetUserId: id }],
+			isDeleted: false,
 		});
 
 		res.status(200).json({

@@ -111,7 +111,7 @@ const AdminUsersPage = () => {
 							whileHover={{ scale: 1.02 }}
 							whileTap={{ scale: 0.98 }}
 							onClick={() => setShowAddModal(true)}
-							className='px-6 py-3 rounded-lg font-semibold transition-all flex items-center gap-2 shadow'
+							className='px-6 py-3 rounded-lg font-semibold transition-all flex items-center justify-center gap-2 shadow min-h-[44px]'
 							style={{ backgroundColor: colors.primary, color: colors.textLight }}
 						>
 							<PersonAddIcon style={{ fontSize: 20 }} />

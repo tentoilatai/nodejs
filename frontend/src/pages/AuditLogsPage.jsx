@@ -1,10 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Clock, CheckCircle, XCircle, Filter, X, Search } from "lucide-react";
+import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import CancelIcon from '@mui/icons-material/Cancel';
+import FilterListIcon from '@mui/icons-material/FilterList';
+import CloseIcon from '@mui/icons-material/Close';
+import SearchIcon from '@mui/icons-material/Search';
+import CircularProgress from '@mui/material/CircularProgress';
 import { useAdminStore } from "../store/adminStore";
 import { formatDate } from "../utils/date";
 import AdminLayout from "../components/AdminLayout";
+import colors from "../styles/colors";
 
 const AuditLogsPage = () => {
 	const { auditLogs, getAuditLogs, isLoading } = useAdminStore();
@@ -60,22 +67,22 @@ const AuditLogsPage = () => {
 		switch (action) {
 			case "LOGIN":
 			case "LOGOUT":
-				return "bg-blue-500/20 text-blue-400 border-blue-500/50";
+				return { bg: `${colors.primary}33`, text: colors.primary, border: `${colors.primary}80` };
 			case "SIGNUP":
-				return "bg-green-500/20 text-green-400 border-green-500/50";
+				return { bg: `${colors.success}33`, text: colors.success, border: `${colors.success}80` };
 			case "PASSWORD_CHANGE":
 			case "PASSWORD_RESET":
-				return "bg-yellow-500/20 text-yellow-400 border-yellow-500/50";
+				return { bg: `${colors.warning}33`, text: colors.warning, border: `${colors.warning}80` };
 			case "PROFILE_UPDATE":
-				return "bg-purple-500/20 text-purple-400 border-purple-500/50";
+				return { bg: '#6f42c133', text: '#a855f7', border: '#6f42c180' };
 			case "ACCOUNT_DELETED":
 			case "USER_BANNED":
-				return "bg-red-500/20 text-red-400 border-red-500/50";
+				return { bg: `${colors.danger}33`, text: colors.danger, border: `${colors.danger}80` };
 			case "USER_UNBANNED":
 			case "ROLE_CHANGED":
-				return "bg-orange-500/20 text-orange-400 border-orange-500/50";
+				return { bg: '#ff851b33', text: '#ff851b', border: '#ff851b80' };
 			default:
-				return "bg-gray-500/20 text-gray-400 border-gray-500/50";
+				return { bg: colors.gray700, text: colors.gray400, border: colors.gray600 };
 		}
 	};
 
@@ -86,34 +93,69 @@ const AuditLogsPage = () => {
 				<div className='bg-gray-800 bg-opacity-50 backdrop-filter backdrop-blur-xl rounded-2xl border border-gray-700 p-6'>
 					<form onSubmit={handleSearch} className='flex gap-4 mb-4'>
 						<div className='flex-1 relative'>
-							<Search className='absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400' />
+							<SearchIcon style={{ 
+								position: 'absolute', 
+								left: '12px', 
+								top: '50%', 
+								transform: 'translateY(-50%)', 
+								fontSize: 20, 
+								color: colors.gray400 
+							}} />
 							<input
 								type='text'
 								placeholder='Search by User ID...'
 								value={filters.userId}
 								onChange={(e) => setFilters({ ...filters, userId: e.target.value })}
-								className='w-full pl-10 pr-4 py-3 bg-gray-900 bg-opacity-50 rounded-lg border border-gray-700 focus:border-green-500 focus:ring-2 focus:ring-green-500 text-white placeholder-gray-400 transition duration-200'
+								className='w-full py-3 bg-gray-900 bg-opacity-50 rounded-lg border text-white placeholder-gray-400 transition duration-200'
+								style={{ 
+									paddingLeft: '40px', 
+									paddingRight: '16px',
+									borderColor: colors.border,
+									outline: 'none'
+								}}
+								onFocus={(e) => {
+									e.currentTarget.style.borderColor = colors.primary;
+									e.currentTarget.style.boxShadow = `0 0 0 2px ${colors.primary}33`;
+								}}
+								onBlur={(e) => {
+									e.currentTarget.style.borderColor = colors.border;
+									e.currentTarget.style.boxShadow = 'none';
+								}}
 							/>
 						</div>
 						<button
 							type='button'
 							onClick={() => setShowFilters(!showFilters)}
-							className={`px-6 py-3 rounded-lg border transition-all flex items-center gap-2 ${
-								showFilters
-									? "bg-green-500 bg-opacity-20 border-green-500 text-green-400"
-									: "bg-gray-700 border-gray-600 text-gray-300 hover:bg-gray-600"
-							}`}
+							className='px-6 py-3 rounded-lg border transition-all flex items-center gap-2'
+							style={{
+								backgroundColor: showFilters ? `${colors.primary}33` : colors.gray700,
+								borderColor: showFilters ? colors.primary : colors.gray600,
+								color: showFilters ? colors.primary : colors.gray300
+							}}
+							onMouseEnter={(e) => {
+								if (!showFilters) e.currentTarget.style.backgroundColor = colors.gray600;
+							}}
+							onMouseLeave={(e) => {
+								if (!showFilters) e.currentTarget.style.backgroundColor = colors.gray700;
+							}}
 						>
-							<Filter className='w-5 h-5' />
+							<FilterListIcon style={{ fontSize: 20 }} />
 							Filters
 						</button>
 						{(filters.userId || filters.action !== "all" || filters.status !== "all") && (
 							<button
 								type='button'
 								onClick={clearFilters}
-								className='px-6 py-3 bg-red-500 bg-opacity-20 border border-red-500 text-red-400 rounded-lg hover:bg-red-500 hover:bg-opacity-30 transition-all flex items-center gap-2'
+								className='px-6 py-3 rounded-lg border transition-all flex items-center gap-2'
+								style={{
+									backgroundColor: `${colors.danger}33`,
+									borderColor: colors.danger,
+									color: colors.danger
+								}}
+								onMouseEnter={(e) => e.currentTarget.style.backgroundColor = `${colors.danger}4D`}
+								onMouseLeave={(e) => e.currentTarget.style.backgroundColor = `${colors.danger}33`}
 							>
-								<X className='w-5 h-5' />
+								<CloseIcon style={{ fontSize: 20 }} />
 								Clear
 							</button>
 						)}
@@ -131,7 +173,10 @@ const AuditLogsPage = () => {
 								<select
 									value={filters.action}
 									onChange={(e) => handleFilterChange("action", e.target.value)}
-									className='w-full px-4 py-2 bg-gray-900 bg-opacity-50 rounded-lg border border-gray-700 focus:border-green-500 text-white'
+									className='w-full px-4 py-2 bg-gray-900 bg-opacity-50 rounded-lg border text-white'
+									style={{ borderColor: colors.border, outline: 'none' }}
+									onFocus={(e) => e.currentTarget.style.borderColor = colors.primary}
+									onBlur={(e) => e.currentTarget.style.borderColor = colors.border}
 								>
 									<option value='all'>All Actions</option>
 									<option value='LOGIN'>Login</option>
@@ -151,7 +196,10 @@ const AuditLogsPage = () => {
 								<select
 									value={filters.status}
 									onChange={(e) => handleFilterChange("status", e.target.value)}
-									className='w-full px-4 py-2 bg-gray-900 bg-opacity-50 rounded-lg border border-gray-700 focus:border-green-500 text-white'
+									className='w-full px-4 py-2 bg-gray-900 bg-opacity-50 rounded-lg border text-white'
+									style={{ borderColor: colors.border, outline: 'none' }}
+									onFocus={(e) => e.currentTarget.style.borderColor = colors.primary}
+									onBlur={(e) => e.currentTarget.style.borderColor = colors.border}
 								>
 									<option value='all'>All</option>
 									<option value='SUCCESS'>Success</option>
@@ -193,7 +241,7 @@ const AuditLogsPage = () => {
 									<tr>
 										<td colSpan='6' className='px-6 py-12 text-center'>
 											<div className='flex items-center justify-center'>
-												<div className='animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-green-500'></div>
+												<CircularProgress size={32} style={{ color: colors.primary }} />
 											</div>
 										</td>
 									</tr>
@@ -204,59 +252,72 @@ const AuditLogsPage = () => {
 										</td>
 									</tr>
 								) : (
-									auditLogs.map((log) => (
-										<tr key={log._id} className='hover:bg-gray-700/30 transition-colors'>
-											<td className='px-6 py-4 whitespace-nowrap'>
-												<div className='flex items-center gap-2 text-sm text-gray-300'>
-													<Clock className='w-4 h-4 text-gray-400' />
-													{formatDate(log.timestamp)}
-												</div>
-											</td>
-											<td className='px-6 py-4 whitespace-nowrap'>
-												{log.userId ? (
-													<Link
-														to={`/admin/users/${log.userId._id || log.userId}`}
-														className='text-blue-400 hover:text-blue-300 hover:underline'
-													>
-														{typeof log.userId === "object" ? log.userId.email : log.userId}
-													</Link>
-												) : (
-													<span className='text-gray-500'>System</span>
-												)}
-											</td>
-											<td className='px-6 py-4 whitespace-nowrap'>
-												<span
-													className={`px-3 py-1 text-xs font-semibold rounded-full border ${getActionColor(
-														log.action
-													)}`}
-												>
-													{log.action}
-												</span>
-											</td>
-											<td className='px-6 py-4 whitespace-nowrap'>
-												<div className='flex items-center gap-2'>
-													{log.status === "SUCCESS" ? (
-														<CheckCircle className='w-4 h-4 text-green-500' />
+									auditLogs.map((log) => {
+										const actionStyle = getActionColor(log.action);
+										return (
+											<tr 
+												key={log._id} 
+												className='transition-colors'
+												onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(55, 65, 81, 0.3)'}
+												onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+											>
+												<td className='px-6 py-4 whitespace-nowrap'>
+													<div className='flex items-center gap-2 text-sm text-gray-300'>
+														<AccessTimeIcon style={{ fontSize: 16, color: colors.gray400 }} />
+														{formatDate(log.timestamp)}
+													</div>
+												</td>
+												<td className='px-6 py-4 whitespace-nowrap'>
+													{log.userId ? (
+														<Link
+															to={`/admin/users/${log.userId._id || log.userId}`}
+															className='hover:underline'
+															style={{ color: colors.primary }}
+															onMouseEnter={(e) => e.currentTarget.style.color = colors.primaryHover}
+															onMouseLeave={(e) => e.currentTarget.style.color = colors.primary}
+														>
+															{typeof log.userId === "object" ? log.userId.email : log.userId}
+														</Link>
 													) : (
-														<XCircle className='w-4 h-4 text-red-500' />
+														<span className='text-gray-500'>System</span>
 													)}
+												</td>
+												<td className='px-6 py-4 whitespace-nowrap'>
 													<span
-														className={`text-sm font-medium ${
-															log.status === "SUCCESS" ? "text-green-400" : "text-red-400"
-														}`}
+														className='px-3 py-1 text-xs font-semibold rounded-full border'
+														style={{
+															backgroundColor: actionStyle.bg,
+															color: actionStyle.text,
+															borderColor: actionStyle.border
+														}}
 													>
-														{log.status}
+														{log.action}
 													</span>
-												</div>
-											</td>
-											<td className='px-6 py-4 whitespace-nowrap text-sm text-gray-300'>{log.ipAddress}</td>
-											<td className='px-6 py-4 text-sm text-gray-400 max-w-xs truncate'>
-												{typeof log.details === "object"
-													? JSON.stringify(log.details)
-													: log.details || "-"}
-											</td>
-										</tr>
-									))
+												</td>
+												<td className='px-6 py-4 whitespace-nowrap'>
+													<div className='flex items-center gap-2'>
+														{log.status === "SUCCESS" ? (
+															<CheckCircleIcon style={{ fontSize: 16, color: colors.success }} />
+														) : (
+															<CancelIcon style={{ fontSize: 16, color: colors.danger }} />
+														)}
+														<span
+															className='text-sm font-medium'
+															style={{ color: log.status === "SUCCESS" ? colors.success : colors.danger }}
+														>
+															{log.status}
+														</span>
+													</div>
+												</td>
+												<td className='px-6 py-4 whitespace-nowrap text-sm text-gray-300'>{log.ipAddress}</td>
+												<td className='px-6 py-4 text-sm text-gray-400 max-w-xs truncate'>
+													{typeof log.details === "object"
+														? JSON.stringify(log.details)
+														: log.details || "-"}
+												</td>
+											</tr>
+										);
+									})
 								)}
 							</tbody>
 						</table>
@@ -287,11 +348,11 @@ const AuditLogsPage = () => {
 											<button
 												key={page}
 												onClick={() => handlePageChange(page)}
-												className={`px-4 py-2 rounded-lg font-medium transition-all ${
-													currentPage === page
-														? "bg-green-500 text-white"
-														: "bg-gray-700 hover:bg-gray-600 text-white"
-												}`}
+												className='px-4 py-2 rounded-lg font-medium transition-all'
+												style={{
+													backgroundColor: currentPage === page ? colors.primary : colors.gray700,
+													color: 'white'
+												}}
 											>
 												{page}
 											</button>

@@ -1,7 +1,10 @@
 import { useState, useRef } from "react";
 import { motion } from "framer-motion";
-import { Camera, User, X } from "lucide-react";
+import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
+import PersonIcon from '@mui/icons-material/Person';
+import CloseIcon from '@mui/icons-material/Close';
 import toast from "react-hot-toast";
+import colors from "../styles/colors";
 
 const AvatarUpload = ({ currentAvatar, onAvatarChange }) => {
 	const [preview, setPreview] = useState(currentAvatar || null);
@@ -105,7 +108,7 @@ const AvatarUpload = ({ currentAvatar, onAvatarChange }) => {
 					{preview ? (
 						<img src={preview} alt='Avatar' className='w-full h-full object-cover' />
 					) : (
-						<User className='w-16 h-16 text-gray-400' />
+						<PersonIcon style={{ fontSize: 64, color: colors.gray400 }} />
 					)}
 
 					{/* Hover overlay */}
@@ -113,7 +116,7 @@ const AvatarUpload = ({ currentAvatar, onAvatarChange }) => {
 						{isLoading ? (
 							<div className='animate-spin rounded-full h-8 w-8 border-b-2 border-white'></div>
 						) : (
-							<Camera className='w-8 h-8 text-white' />
+							<PhotoCameraIcon style={{ fontSize: 32, color: 'white' }} />
 						)}
 					</div>
 				</motion.div>
@@ -123,11 +126,14 @@ const AvatarUpload = ({ currentAvatar, onAvatarChange }) => {
 					<motion.button
 						initial={{ opacity: 0, scale: 0 }}
 						animate={{ opacity: 1, scale: 1 }}
-						className='absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-2 shadow-lg'
+						className='absolute -top-2 -right-2 text-white rounded-full p-2 shadow-lg'
+						style={{ backgroundColor: colors.danger }}
+						onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#c82333'}
+						onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.danger}
 						onClick={handleRemove}
 						type='button'
 					>
-						<X className='w-4 h-4' />
+						<CloseIcon style={{ fontSize: 16 }} />
 					</motion.button>
 				)}
 			</div>

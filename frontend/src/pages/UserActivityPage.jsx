@@ -1,10 +1,19 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, Clock, CheckCircle, XCircle, Activity, Filter, X } from "lucide-react";
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import CancelIcon from '@mui/icons-material/Cancel';
+import TimelineIcon from '@mui/icons-material/Timeline';
+import FilterListIcon from '@mui/icons-material/FilterList';
+import CloseIcon from '@mui/icons-material/Close';
+import CircularProgress from '@mui/material/CircularProgress';
+import PersonIcon from '@mui/icons-material/Person';
 import { useAdminStore } from "../store/adminStore";
 import { formatDate } from "../utils/date";
 import AdminLayout from "../components/AdminLayout";
+import colors from "../styles/colors";
 
 const UserActivityPage = () => {
 	const { id } = useParams();
@@ -59,22 +68,22 @@ const UserActivityPage = () => {
 		switch (action) {
 			case "LOGIN":
 			case "LOGOUT":
-				return "bg-blue-500/20 text-blue-400 border-blue-500/50";
+				return { bg: `${colors.primary}33`, text: colors.primary, border: `${colors.primary}80` };
 			case "SIGNUP":
-				return "bg-green-500/20 text-green-400 border-green-500/50";
+				return { bg: `${colors.success}33`, text: colors.success, border: `${colors.success}80` };
 			case "PASSWORD_CHANGE":
 			case "PASSWORD_RESET":
-				return "bg-yellow-500/20 text-yellow-400 border-yellow-500/50";
+				return { bg: `${colors.warning}33`, text: colors.warning, border: `${colors.warning}80` };
 			case "PROFILE_UPDATE":
-				return "bg-purple-500/20 text-purple-400 border-purple-500/50";
+				return { bg: '#6f42c133', text: '#a855f7', border: '#6f42c180' };
 			case "ACCOUNT_DELETED":
 			case "USER_BANNED":
-				return "bg-red-500/20 text-red-400 border-red-500/50";
+				return { bg: `${colors.danger}33`, text: colors.danger, border: `${colors.danger}80` };
 			case "USER_UNBANNED":
 			case "ROLE_CHANGED":
-				return "bg-orange-500/20 text-orange-400 border-orange-500/50";
+				return { bg: '#ff851b33', text: '#ff851b', border: '#ff851b80' };
 			default:
-				return "bg-gray-500/20 text-gray-400 border-gray-500/50";
+				return { bg: colors.gray700, text: colors.gray400, border: colors.gray600 };
 		}
 	};
 
@@ -82,7 +91,7 @@ const UserActivityPage = () => {
 		return (
 			<AdminLayout>
 				<div className='flex items-center justify-center h-full'>
-					<div className='animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-green-500'></div>
+					<CircularProgress size={48} style={{ color: colors.primary }} />
 				</div>
 			</AdminLayout>
 		);
@@ -93,8 +102,8 @@ const UserActivityPage = () => {
 			<AdminLayout>
 				<div className='flex items-center justify-center h-full'>
 					<div className='text-center'>
-						<p className='text-red-500 mb-4'>User not found</p>
-						<button onClick={() => navigate("/admin/users")} className='text-blue-400 hover:underline'>
+						<p className='mb-4' style={{ color: colors.danger }}>User not found</p>
+						<button onClick={() => navigate("/admin/users")} className='hover:underline' style={{ color: colors.primary }}>
 							Back to Users
 						</button>
 					</div>
@@ -116,7 +125,7 @@ const UserActivityPage = () => {
 							onClick={() => navigate(`/admin/users/${id}`)}
 							className='flex items-center gap-2 text-gray-400 hover:text-white transition-colors'
 						>
-							<ArrowLeft className='w-4 h-4' />
+							<ArrowBackIcon style={{ fontSize: 16 }} />
 							Back
 						</button>
 						<div className='flex items-center gap-3'>
@@ -127,7 +136,7 @@ const UserActivityPage = () => {
 									className='w-12 h-12 rounded-full object-cover'
 								/>
 							) : (
-								<div className='w-12 h-12 rounded-full bg-gradient-to-r from-green-400 to-emerald-500 flex items-center justify-center text-white text-xl font-bold'>
+								<div className='w-12 h-12 rounded-full flex items-center justify-center text-white text-xl font-bold' style={{ backgroundColor: colors.primary }}>
 									{selectedUser.name?.charAt(0).toUpperCase()}
 								</div>
 							)}
@@ -147,7 +156,7 @@ const UserActivityPage = () => {
 						className='bg-gray-800 bg-opacity-50 backdrop-filter backdrop-blur-xl rounded-2xl border border-gray-700 p-6'
 					>
 						<div className='flex items-center gap-3'>
-							<Activity className='w-8 h-8 text-blue-400' />
+							<TimelineIcon style={{ fontSize: 32, color: colors.primary }} />
 							<div>
 								<p className='text-gray-400 text-sm'>Total Activities</p>
 								<p className='text-3xl font-bold text-white'>{activities.length}</p>
@@ -161,7 +170,7 @@ const UserActivityPage = () => {
 						className='bg-gray-800 bg-opacity-50 backdrop-filter backdrop-blur-xl rounded-2xl border border-gray-700 p-6'
 					>
 						<div className='flex items-center gap-3'>
-							<CheckCircle className='w-8 h-8 text-green-400' />
+							<CheckCircleIcon style={{ fontSize: 32, color: colors.success }} />
 							<div>
 								<p className='text-gray-400 text-sm'>Successful</p>
 								<p className='text-3xl font-bold text-white'>{successCount}</p>
@@ -175,7 +184,7 @@ const UserActivityPage = () => {
 						className='bg-gray-800 bg-opacity-50 backdrop-filter backdrop-blur-xl rounded-2xl border border-gray-700 p-6'
 					>
 						<div className='flex items-center gap-3'>
-							<XCircle className='w-8 h-8 text-red-400' />
+							<CancelIcon style={{ fontSize: 32, color: colors.danger }} />
 							<div>
 								<p className='text-gray-400 text-sm'>Failed</p>
 								<p className='text-3xl font-bold text-white'>{failedCount}</p>
@@ -189,21 +198,35 @@ const UserActivityPage = () => {
 					<div className='flex items-center gap-4'>
 						<button
 							onClick={() => setShowFilters(!showFilters)}
-							className={`px-4 py-2 rounded-lg border transition-all flex items-center gap-2 ${
-								showFilters
-									? "bg-green-500 bg-opacity-20 border-green-500 text-green-400"
-									: "bg-gray-700 border-gray-600 text-gray-300 hover:bg-gray-600"
-							}`}
+							className='px-4 py-2 rounded-lg border transition-all flex items-center gap-2'
+							style={{
+								backgroundColor: showFilters ? `${colors.primary}33` : colors.gray700,
+								borderColor: showFilters ? colors.primary : colors.gray600,
+								color: showFilters ? colors.primary : colors.gray300
+							}}
+							onMouseEnter={(e) => {
+								if (!showFilters) e.currentTarget.style.backgroundColor = colors.gray600;
+							}}
+							onMouseLeave={(e) => {
+								if (!showFilters) e.currentTarget.style.backgroundColor = colors.gray700;
+							}}
 						>
-							<Filter className='w-4 h-4' />
+							<FilterListIcon style={{ fontSize: 16 }} />
 							Filters
 						</button>
 						{(filters.action !== "all" || filters.status !== "all") && (
 							<button
 								onClick={clearFilters}
-								className='px-4 py-2 bg-red-500 bg-opacity-20 border border-red-500 text-red-400 rounded-lg hover:bg-red-500 hover:bg-opacity-30 transition-all flex items-center gap-2'
+								className='px-4 py-2 rounded-lg border transition-all flex items-center gap-2'
+								style={{
+									backgroundColor: `${colors.danger}33`,
+									borderColor: colors.danger,
+									color: colors.danger
+								}}
+								onMouseEnter={(e) => e.currentTarget.style.backgroundColor = `${colors.danger}4D`}
+								onMouseLeave={(e) => e.currentTarget.style.backgroundColor = `${colors.danger}33`}
 							>
-								<X className='w-4 h-4' />
+								<CloseIcon style={{ fontSize: 16 }} />
 								Clear
 							</button>
 						)}
@@ -220,7 +243,10 @@ const UserActivityPage = () => {
 								<select
 									value={filters.action}
 									onChange={(e) => handleFilterChange("action", e.target.value)}
-									className='w-full px-4 py-2 bg-gray-900 bg-opacity-50 rounded-lg border border-gray-700 focus:border-green-500 text-white'
+									className='w-full px-4 py-2 bg-gray-900 bg-opacity-50 rounded-lg border border-gray-700 text-white'
+									style={{ outline: 'none' }}
+									onFocus={(e) => e.currentTarget.style.borderColor = colors.primary}
+									onBlur={(e) => e.currentTarget.style.borderColor = colors.border}
 								>
 									<option value='all'>All Actions</option>
 									<option value='LOGIN'>Login</option>
@@ -240,7 +266,10 @@ const UserActivityPage = () => {
 								<select
 									value={filters.status}
 									onChange={(e) => handleFilterChange("status", e.target.value)}
-									className='w-full px-4 py-2 bg-gray-900 bg-opacity-50 rounded-lg border border-gray-700 focus:border-green-500 text-white'
+									className='w-full px-4 py-2 bg-gray-900 bg-opacity-50 rounded-lg border border-gray-700 text-white'
+									style={{ outline: 'none' }}
+									onFocus={(e) => e.currentTarget.style.borderColor = colors.primary}
+									onBlur={(e) => e.currentTarget.style.borderColor = colors.border}
 								>
 									<option value='all'>All</option>
 									<option value='SUCCESS'>Success</option>
@@ -279,7 +308,7 @@ const UserActivityPage = () => {
 									<tr>
 										<td colSpan='5' className='px-6 py-12 text-center'>
 											<div className='flex items-center justify-center'>
-												<div className='animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-green-500'></div>
+												<CircularProgress size={32} style={{ color: colors.primary }} />
 											</div>
 										</td>
 									</tr>
@@ -290,47 +319,57 @@ const UserActivityPage = () => {
 										</td>
 									</tr>
 								) : (
-									activities.map((log) => (
-										<tr key={log._id} className='hover:bg-gray-700/30 transition-colors'>
-											<td className='px-6 py-4 whitespace-nowrap'>
-												<div className='flex items-center gap-2 text-sm text-gray-300'>
-													<Clock className='w-4 h-4 text-gray-400' />
-													{formatDate(log.timestamp)}
-												</div>
-											</td>
-											<td className='px-6 py-4 whitespace-nowrap'>
-												<span
-													className={`px-3 py-1 text-xs font-semibold rounded-full border ${getActionColor(
-														log.action
-													)}`}
-												>
-													{log.action}
-												</span>
-											</td>
-											<td className='px-6 py-4 whitespace-nowrap'>
-												<div className='flex items-center gap-2'>
-													{log.status === "SUCCESS" ? (
-														<CheckCircle className='w-4 h-4 text-green-500' />
-													) : (
-														<XCircle className='w-4 h-4 text-red-500' />
-													)}
+									activities.map((log) => {
+										const actionStyle = getActionColor(log.action);
+										return (
+											<tr 
+												key={log._id} 
+												className='transition-colors'
+												onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(55, 65, 81, 0.3)'}
+												onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+											>
+												<td className='px-6 py-4 whitespace-nowrap'>
+													<div className='flex items-center gap-2 text-sm text-gray-300'>
+														<AccessTimeIcon style={{ fontSize: 16, color: colors.gray400 }} />
+														{formatDate(log.timestamp)}
+													</div>
+												</td>
+												<td className='px-6 py-4 whitespace-nowrap'>
 													<span
-														className={`text-sm font-medium ${
-															log.status === "SUCCESS" ? "text-green-400" : "text-red-400"
-														}`}
+														className='px-3 py-1 text-xs font-semibold rounded-full border'
+														style={{
+															backgroundColor: actionStyle.bg,
+															color: actionStyle.text,
+															borderColor: actionStyle.border
+														}}
 													>
-														{log.status}
+														{log.action}
 													</span>
-												</div>
-											</td>
-											<td className='px-6 py-4 whitespace-nowrap text-sm text-gray-300'>{log.ipAddress}</td>
-											<td className='px-6 py-4 text-sm text-gray-400 max-w-xs truncate'>
-												{typeof log.details === "object"
-													? JSON.stringify(log.details)
-													: log.details || "-"}
-											</td>
-										</tr>
-									))
+												</td>
+												<td className='px-6 py-4 whitespace-nowrap'>
+													<div className='flex items-center gap-2'>
+														{log.status === "SUCCESS" ? (
+															<CheckCircleIcon style={{ fontSize: 16, color: colors.success }} />
+														) : (
+															<CancelIcon style={{ fontSize: 16, color: colors.danger }} />
+														)}
+														<span
+															className='text-sm font-medium'
+															style={{ color: log.status === "SUCCESS" ? colors.success : colors.danger }}
+														>
+															{log.status}
+														</span>
+													</div>
+												</td>
+												<td className='px-6 py-4 whitespace-nowrap text-sm text-gray-300'>{log.ipAddress}</td>
+												<td className='px-6 py-4 text-sm text-gray-400 max-w-xs truncate'>
+													{typeof log.details === "object"
+														? JSON.stringify(log.details)
+														: log.details || "-"}
+												</td>
+											</tr>
+										);
+									})
 								)}
 							</tbody>
 						</table>
@@ -361,11 +400,11 @@ const UserActivityPage = () => {
 											<button
 												key={page}
 												onClick={() => handlePageChange(page)}
-												className={`px-4 py-2 rounded-lg font-medium transition-all ${
-													currentPage === page
-														? "bg-green-500 text-white"
-														: "bg-gray-700 hover:bg-gray-600 text-white"
-												}`}
+												className='px-4 py-2 rounded-lg font-medium transition-all'
+												style={{
+													backgroundColor: currentPage === page ? colors.primary : colors.gray700,
+													color: 'white'
+												}}
 											>
 												{page}
 											</button>

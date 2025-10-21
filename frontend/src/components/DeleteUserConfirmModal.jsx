@@ -36,13 +36,13 @@ const DeleteUserConfirmModal = ({ user, onClose, onSuccess }) => {
 					<div className='flex items-center justify-between p-6 border-b border-gray-700'>
 						<h3 className='text-2xl font-bold text-white'>Delete User</h3>
 						<button onClick={onClose} className='text-gray-400 hover:text-white transition-colors' disabled={isLoading}>
-							<X className='w-6 h-6' />
+							<CloseIcon className='w-6 h-6' />
 						</button>
 					</div>
 
 					<form onSubmit={handleSubmit} className='p-6 space-y-6'>
 						<div className='flex items-start gap-3 p-4 bg-red-900/20 border border-red-500/50 rounded-lg'>
-							<AlertTriangle className='w-5 h-5 text-red-500 flex-shrink-0 mt-0.5' />
+							<WarningIcon className='w-5 h-5 text-red-500 flex-shrink-0 mt-0.5' />
 							<div className='text-sm text-red-300'>
 								<p className='font-semibold mb-1'>DANGER: This action is irreversible!</p>
 								<p className='mb-2'>You are about to permanently delete:</p>

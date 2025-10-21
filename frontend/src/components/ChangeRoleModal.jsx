@@ -73,7 +73,7 @@ const ChangeRoleModal = ({ user, onClose, onSuccess }) => {
 							</div>
 						</div>
 
-						<div className='space-y-3'>
+						<div className='space-y-4'>
 							<label className='block text-sm font-medium text-gray-300 mb-2'>
 								Select New Role <span className='text-red-500'>*</span>
 							</label>

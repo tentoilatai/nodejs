@@ -9,18 +9,31 @@ export const verifyToken = async (req, res, next) => {
 
 		if (!decoded) return res.status(401).json({ success: false, message: "Unauthorized - invalid token" });
 
-		// Check if user is banned
-		const user = await User.findById(decoded.userId).select("isBanned banReason");
+		// Check if user is deleted or banned
+		const user = await User.findById(decoded.userId).select("isBanned banReason isDeleted");
 		
 		if (!user) {
 			return res.status(401).json({ success: false, message: "User not found" });
 		}
 
+		// Check if user is deleted
+		if (user.isDeleted) {
+			res.clearCookie("token");
+			return res.status(403).json({
+				success: false,
+				message: "Account has been deleted",
+				isDeleted: true,
+			});
+		}
+
+		// Check if user is banned
 		if (user.isBanned) {
+			res.clearCookie("token");
 			return res.status(403).json({
 				success: false,
 				message: "Account has been banned",
 				reason: user.banReason,
+				isBanned: true,
 			});
 		}
 

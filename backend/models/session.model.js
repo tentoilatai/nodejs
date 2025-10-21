@@ -39,15 +39,21 @@ const sessionSchema = new mongoose.Schema(
 			type: Date,
 			default: Date.now,
 		},
-		expiresAt: {
-			type: Date,
-			required: true,
-		},
+	expiresAt: {
+		type: Date,
+		required: true,
 	},
-	{ timestamps: true }
-);
-
-// Index for faster queries
+	isDeleted: {
+		type: Boolean,
+		default: false,
+	},
+	deletedAt: {
+		type: Date,
+		default: null,
+	},
+},
+{ timestamps: true }
+);// Index for faster queries
 sessionSchema.index({ userId: 1, isActive: 1 });
 sessionSchema.index({ token: 1 });
 sessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 }); // TTL index

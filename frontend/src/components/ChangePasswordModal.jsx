@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Lock } from "lucide-react";
+import CloseIcon from '@mui/icons-material/Close';
+import LockIcon from '@mui/icons-material/Lock';
 import { useProfileStore } from "../store/profileStore";
 import Input from "./Input";
 import PasswordStrengthMeter from "./PasswordStrengthMeter";
+import colors from "../styles/colors";
 
 const ChangePasswordModal = ({ onClose }) => {
 	const { changePassword, isLoading } = useProfileStore();
@@ -65,7 +67,7 @@ const ChangePasswordModal = ({ onClose }) => {
 							className='text-gray-400 hover:text-white transition-colors'
 							disabled={isLoading}
 						>
-							<X className='w-6 h-6' />
+							<CloseIcon style={{ fontSize: 24 }} />
 						</button>
 					</div>
 
@@ -84,7 +86,7 @@ const ChangePasswordModal = ({ onClose }) => {
 
 						{/* Current Password */}
 						<Input
-							icon={Lock}
+							icon={LockIcon}
 							type='password'
 							name='currentPassword'
 							placeholder='Current password'
@@ -95,7 +97,7 @@ const ChangePasswordModal = ({ onClose }) => {
 
 						{/* New Password */}
 						<Input
-							icon={Lock}
+							icon={LockIcon}
 							type='password'
 							name='newPassword'
 							placeholder='New password'
@@ -109,7 +111,7 @@ const ChangePasswordModal = ({ onClose }) => {
 
 						{/* Confirm Password */}
 						<Input
-							icon={Lock}
+							icon={LockIcon}
 							type='password'
 							name='confirmPassword'
 							placeholder='Confirm new password'
@@ -125,7 +127,10 @@ const ChangePasswordModal = ({ onClose }) => {
 								whileTap={{ scale: 0.98 }}
 								type='submit'
 								disabled={isLoading}
-								className='flex-1 py-3 px-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold rounded-lg shadow-lg hover:from-green-600 hover:to-emerald-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:ring-offset-gray-900 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed'
+								className='flex-1 py-3 px-4 text-white font-bold rounded-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-900 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed'
+								style={{ backgroundColor: colors.primary }}
+								onMouseEnter={(e) => !isLoading && (e.currentTarget.style.backgroundColor = colors.primaryHover)}
+								onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.primary}
 							>
 								{isLoading ? (
 									<div className='flex items-center justify-center'>
