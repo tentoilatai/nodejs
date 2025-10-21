@@ -1,19 +1,18 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-	LayoutDashboard,
-	Users,
-	FileText,
-	Shield,
-	LogOut,
-	Menu,
-	X,
-	ChevronLeft,
-	User,
-	Settings,
-} from "lucide-react";
+import DashboardIcon from '@mui/icons-material/Dashboard';
+import PeopleIcon from '@mui/icons-material/People';
+import DescriptionIcon from '@mui/icons-material/Description';
+import SecurityIcon from '@mui/icons-material/Security';
+import LogoutIcon from '@mui/icons-material/Logout';
+import MenuIcon from '@mui/icons-material/Menu';
+import CloseIcon from '@mui/icons-material/Close';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import PersonIcon from '@mui/icons-material/Person';
+import HomeIcon from '@mui/icons-material/Home';
 import { useAuthStore } from "../store/authStore";
+import colors from "../styles/colors";
 
 const AdminLayout = ({ children }) => {
 	const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -25,17 +24,17 @@ const AdminLayout = ({ children }) => {
 	const menuItems = [
 		{
 			path: "/admin/dashboard",
-			icon: LayoutDashboard,
+			icon: DashboardIcon,
 			label: "Dashboard",
 		},
 		{
 			path: "/admin/users",
-			icon: Users,
+			icon: PeopleIcon,
 			label: "Users",
 		},
 		{
 			path: "/admin/audit-logs",
-			icon: FileText,
+			icon: DescriptionIcon,
 			label: "Audit Logs",
 		},
 	];
@@ -53,15 +52,16 @@ const AdminLayout = ({ children }) => {
 	};
 
 	return (
-		<div className='h-screen w-screen overflow-hidden bg-gradient-to-br from-gray-900 via-green-900 to-emerald-900 flex'>
+		<div className='h-screen w-screen overflow-hidden flex' style={{ backgroundColor: colors.bgLight }}>
 			{/* Desktop Sidebar */}
 			<motion.aside
 				initial={false}
 				animate={{ width: sidebarCollapsed ? "80px" : "280px" }}
-				className='hidden lg:flex flex-col bg-gray-800 bg-opacity-50 backdrop-filter backdrop-blur-xl border-r border-gray-700'
+				className='hidden lg:flex flex-col shadow-lg'
+				style={{ backgroundColor: colors.bgCard, borderRight: `1px solid ${colors.border}` }}
 			>
 				{/* Logo & Toggle */}
-				<div className='flex items-center justify-between p-4 border-b border-gray-700'>
+				<div className='flex items-center justify-between p-4' style={{ borderBottom: `1px solid ${colors.border}` }}>
 					{!sidebarCollapsed && (
 						<motion.div
 							initial={{ opacity: 0 }}
@@ -69,23 +69,28 @@ const AdminLayout = ({ children }) => {
 							exit={{ opacity: 0 }}
 							className='flex items-center gap-2'
 						>
-							<Shield className='w-8 h-8 text-green-400' />
-							<span className='text-xl font-bold text-white'>Admin Panel</span>
+							<SecurityIcon style={{ fontSize: 32, color: colors.primary }} />
+							<span className='text-xl font-bold' style={{ color: colors.textPrimary }}>Admin Panel</span>
 						</motion.div>
 					)}
 					<button
 						onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-						className='p-2 hover:bg-gray-700 rounded-lg transition-colors'
+						className='p-2 rounded-lg transition-colors'
+						style={{ color: colors.textSecondary }}
+						onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.gray100}
+						onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
 					>
-						<ChevronLeft
-							className={`w-5 h-5 text-gray-400 transition-transform ${
-								sidebarCollapsed ? "rotate-180" : ""
-							}`}
+						<ChevronLeftIcon
+							style={{
+								fontSize: 24,
+								transform: sidebarCollapsed ? "rotate(180deg)" : "rotate(0)",
+								transition: "transform 0.3s",
+							}}
 						/>
 					</button>
 				</div>
 
-				{/* Navigation */}
+				{/* Navigation Menu */}
 				<nav className='flex-1 overflow-y-auto p-4 space-y-2'>
 					{menuItems.map((item) => {
 						const Icon = item.icon;
@@ -93,161 +98,226 @@ const AdminLayout = ({ children }) => {
 						return (
 							<Link key={item.path} to={item.path}>
 								<motion.div
-									whileHover={{ x: 5 }}
-									className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-										active
-											? "bg-green-500 bg-opacity-20 text-green-400 border border-green-500"
-											: "text-gray-400 hover:bg-gray-700 hover:text-white"
-									}`}
+									whileHover={{ scale: 1.03 }}
+									whileTap={{ scale: 0.98 }}
+									className='flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer transition-all'
+									style={{
+										backgroundColor: active ? colors.primary : 'transparent',
+										color: active ? colors.textLight : colors.textPrimary,
+									}}
 								>
-									<Icon className='w-5 h-5 flex-shrink-0' />
-									{!sidebarCollapsed && (
-										<span className='font-medium whitespace-nowrap'>{item.label}</span>
-									)}
+									<Icon style={{ fontSize: 24 }} />
+									{!sidebarCollapsed && <span className='font-medium'>{item.label}</span>}
 								</motion.div>
 							</Link>
 						);
 					})}
 				</nav>
 
-				{/* User Info & Actions */}
-				<div className='border-t border-gray-700 p-4 space-y-2'>
-					<Link to='/profile'>
-						<motion.div
-							whileHover={{ x: 5 }}
-							className='flex items-center gap-3 px-4 py-3 rounded-lg text-gray-400 hover:bg-gray-700 hover:text-white transition-colors'
-						>
-							<User className='w-5 h-5 flex-shrink-0' />
-							{!sidebarCollapsed && <span className='font-medium whitespace-nowrap'>My Profile</span>}
-						</motion.div>
-					</Link>
+				{/* Bottom Section */}
+				<div className='p-4 space-y-2' style={{ borderTop: `1px solid ${colors.border}` }}>
+					{/* User Dashboard Link */}
 					<Link to='/'>
 						<motion.div
-							whileHover={{ x: 5 }}
-							className='flex items-center gap-3 px-4 py-3 rounded-lg text-gray-400 hover:bg-gray-700 hover:text-white transition-colors'
+							whileHover={{ scale: 1.03 }}
+							whileTap={{ scale: 0.98 }}
+							className='flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer transition-all'
+							style={{ color: colors.textPrimary }}
+							onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.gray100}
+							onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
 						>
-							<Settings className='w-5 h-5 flex-shrink-0' />
-							{!sidebarCollapsed && <span className='font-medium whitespace-nowrap'>Dashboard</span>}
+							<HomeIcon style={{ fontSize: 24 }} />
+							{!sidebarCollapsed && <span className='font-medium'>User Dashboard</span>}
 						</motion.div>
 					</Link>
-					<motion.button
-						whileHover={{ x: 5 }}
-						onClick={handleLogout}
-						className='w-full flex items-center gap-3 px-4 py-3 rounded-lg text-red-400 hover:bg-red-500 hover:bg-opacity-20 hover:text-red-300 transition-colors'
-					>
-						<LogOut className='w-5 h-5 flex-shrink-0' />
-						{!sidebarCollapsed && <span className='font-medium whitespace-nowrap'>Logout</span>}
-					</motion.button>
 
-					{!sidebarCollapsed && (
-						<div className='mt-4 pt-4 border-t border-gray-700'>
-							<div className='flex items-center gap-3 px-2'>
-								<div className='w-10 h-10 rounded-full bg-gradient-to-r from-green-400 to-emerald-500 flex items-center justify-center text-white font-bold'>
-									{user?.name?.charAt(0).toUpperCase()}
+					{/* My Profile Link */}
+					<Link to='/profile'>
+						<motion.div
+							whileHover={{ scale: 1.03 }}
+							whileTap={{ scale: 0.98 }}
+							className='flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer transition-all'
+							style={{ color: colors.textPrimary }}
+							onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.gray100}
+							onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+						>
+							<PersonIcon style={{ fontSize: 24 }} />
+							{!sidebarCollapsed && <span className='font-medium'>My Profile</span>}
+						</motion.div>
+					</Link>
+
+					{/* Logout Button */}
+					<motion.button
+						whileHover={{ scale: 1.03 }}
+						whileTap={{ scale: 0.98 }}
+						onClick={handleLogout}
+						className='w-full flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer transition-all'
+						style={{ color: colors.danger }}
+						onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.dangerLight}
+						onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+					>
+						<LogoutIcon style={{ fontSize: 24 }} />
+						{!sidebarCollapsed && <span className='font-medium'>Logout</span>}
+					</motion.button>
+				</div>
+
+				{/* User Info */}
+				{!sidebarCollapsed && (
+					<div className='p-4' style={{ borderTop: `1px solid ${colors.border}` }}>
+						<div className='flex items-center gap-3'>
+							{user.avatar ? (
+								<img src={user.avatar} alt={user.name} className='w-10 h-10 rounded-full object-cover' />
+							) : (
+								<div
+									className='w-10 h-10 rounded-full flex items-center justify-center font-bold'
+									style={{ backgroundColor: colors.primary, color: colors.textLight }}
+								>
+									{user.name?.charAt(0).toUpperCase()}
 								</div>
-								<div className='flex-1 min-w-0'>
-									<p className='text-sm font-semibold text-white truncate'>{user?.name}</p>
-									<p className='text-xs text-gray-400 truncate'>{user?.email}</p>
-								</div>
+							)}
+							<div className='flex-1 min-w-0'>
+								<p className='font-semibold truncate' style={{ color: colors.textPrimary }}>
+									{user.name}
+								</p>
+								<p className='text-xs truncate capitalize' style={{ color: colors.textSecondary }}>
+									{user.role}
+								</p>
 							</div>
 						</div>
-					)}
-				</div>
+					</div>
+				)}
 			</motion.aside>
 
 			{/* Mobile Menu Button */}
 			<button
 				onClick={() => setMobileMenuOpen(true)}
-				className='lg:hidden fixed top-4 left-4 z-40 p-3 bg-gray-800 bg-opacity-50 backdrop-filter backdrop-blur-xl rounded-lg border border-gray-700'
+				className='lg:hidden fixed top-4 left-4 z-40 p-3 rounded-lg shadow-lg'
+				style={{ backgroundColor: colors.primary, color: colors.textLight }}
 			>
-				<Menu className='w-6 h-6 text-white' />
+				<MenuIcon style={{ fontSize: 24 }} />
 			</button>
 
 			{/* Mobile Sidebar */}
 			<AnimatePresence>
 				{mobileMenuOpen && (
 					<>
+						{/* Backdrop */}
 						<motion.div
 							initial={{ opacity: 0 }}
 							animate={{ opacity: 1 }}
 							exit={{ opacity: 0 }}
 							onClick={() => setMobileMenuOpen(false)}
-							className='lg:hidden fixed inset-0 bg-black bg-opacity-50 z-40'
+							className='lg:hidden fixed inset-0 z-40'
+							style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}
 						/>
+
+						{/* Mobile Sidebar */}
 						<motion.aside
-							initial={{ x: "-100%" }}
+							initial={{ x: -280 }}
 							animate={{ x: 0 }}
-							exit={{ x: "-100%" }}
-							transition={{ type: "spring", damping: 20 }}
-							className='lg:hidden fixed left-0 top-0 bottom-0 w-80 bg-gray-800 bg-opacity-95 backdrop-filter backdrop-blur-xl border-r border-gray-700 z-50 flex flex-col'
+							exit={{ x: -280 }}
+							className='lg:hidden fixed left-0 top-0 bottom-0 w-[280px] z-50 flex flex-col shadow-2xl'
+							style={{ backgroundColor: colors.bgCard }}
 						>
-							{/* Mobile Header */}
-							<div className='flex items-center justify-between p-4 border-b border-gray-700'>
+							{/* Header */}
+							<div className='flex items-center justify-between p-4' style={{ borderBottom: `1px solid ${colors.border}` }}>
 								<div className='flex items-center gap-2'>
-									<Shield className='w-8 h-8 text-green-400' />
-									<span className='text-xl font-bold text-white'>Admin Panel</span>
+									<SecurityIcon style={{ fontSize: 32, color: colors.primary }} />
+									<span className='text-xl font-bold' style={{ color: colors.textPrimary }}>Admin Panel</span>
 								</div>
 								<button
 									onClick={() => setMobileMenuOpen(false)}
-									className='p-2 hover:bg-gray-700 rounded-lg transition-colors'
+									className='p-2 rounded-lg'
+									style={{ color: colors.textSecondary }}
 								>
-									<X className='w-6 h-6 text-gray-400' />
+									<CloseIcon style={{ fontSize: 24 }} />
 								</button>
 							</div>
 
-							{/* Mobile Navigation */}
+							{/* Navigation Menu */}
 							<nav className='flex-1 overflow-y-auto p-4 space-y-2'>
 								{menuItems.map((item) => {
 									const Icon = item.icon;
 									const active = isActive(item.path);
 									return (
 										<Link key={item.path} to={item.path} onClick={() => setMobileMenuOpen(false)}>
-											<div
-												className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-													active
-														? "bg-green-500 bg-opacity-20 text-green-400 border border-green-500"
-														: "text-gray-400 hover:bg-gray-700 hover:text-white"
-												}`}
+											<motion.div
+												whileTap={{ scale: 0.98 }}
+												className='flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer transition-all'
+												style={{
+													backgroundColor: active ? colors.primary : 'transparent',
+													color: active ? colors.textLight : colors.textPrimary,
+												}}
 											>
-												<Icon className='w-5 h-5' />
+												<Icon style={{ fontSize: 24 }} />
 												<span className='font-medium'>{item.label}</span>
-											</div>
+											</motion.div>
 										</Link>
 									);
 								})}
 							</nav>
 
-							{/* Mobile User Info */}
-							<div className='border-t border-gray-700 p-4 space-y-2'>
-								<Link to='/profile' onClick={() => setMobileMenuOpen(false)}>
-									<div className='flex items-center gap-3 px-4 py-3 rounded-lg text-gray-400 hover:bg-gray-700 hover:text-white transition-colors'>
-										<User className='w-5 h-5' />
-										<span className='font-medium'>My Profile</span>
-									</div>
-								</Link>
+							{/* Bottom Section */}
+							<div className='p-4 space-y-2' style={{ borderTop: `1px solid ${colors.border}` }}>
 								<Link to='/' onClick={() => setMobileMenuOpen(false)}>
-									<div className='flex items-center gap-3 px-4 py-3 rounded-lg text-gray-400 hover:bg-gray-700 hover:text-white transition-colors'>
-										<Settings className='w-5 h-5' />
-										<span className='font-medium'>Dashboard</span>
-									</div>
+									<motion.div
+										whileTap={{ scale: 0.98 }}
+										className='flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer transition-all'
+										style={{ color: colors.textPrimary }}
+										onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.gray100}
+										onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+									>
+										<HomeIcon style={{ fontSize: 24 }} />
+										<span className='font-medium'>User Dashboard</span>
+									</motion.div>
 								</Link>
-								<button
-									onClick={handleLogout}
-									className='w-full flex items-center gap-3 px-4 py-3 rounded-lg text-red-400 hover:bg-red-500 hover:bg-opacity-20 hover:text-red-300 transition-colors'
-								>
-									<LogOut className='w-5 h-5' />
-									<span className='font-medium'>Logout</span>
-								</button>
 
-								<div className='mt-4 pt-4 border-t border-gray-700'>
-									<div className='flex items-center gap-3 px-2'>
-										<div className='w-10 h-10 rounded-full bg-gradient-to-r from-green-400 to-emerald-500 flex items-center justify-center text-white font-bold'>
-											{user?.name?.charAt(0).toUpperCase()}
+								<Link to='/profile' onClick={() => setMobileMenuOpen(false)}>
+									<motion.div
+										whileTap={{ scale: 0.98 }}
+										className='flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer transition-all'
+										style={{ color: colors.textPrimary }}
+										onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.gray100}
+										onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+									>
+										<PersonIcon style={{ fontSize: 24 }} />
+										<span className='font-medium'>My Profile</span>
+									</motion.div>
+								</Link>
+
+								<motion.button
+									whileTap={{ scale: 0.98 }}
+									onClick={handleLogout}
+									className='w-full flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer transition-all'
+									style={{ color: colors.danger }}
+									onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.dangerLight}
+									onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+								>
+									<LogoutIcon style={{ fontSize: 24 }} />
+									<span className='font-medium'>Logout</span>
+								</motion.button>
+							</div>
+
+							{/* User Info */}
+							<div className='p-4' style={{ borderTop: `1px solid ${colors.border}` }}>
+								<div className='flex items-center gap-3'>
+									{user.avatar ? (
+										<img src={user.avatar} alt={user.name} className='w-10 h-10 rounded-full object-cover' />
+									) : (
+										<div
+											className='w-10 h-10 rounded-full flex items-center justify-center font-bold'
+											style={{ backgroundColor: colors.primary, color: colors.textLight }}
+										>
+											{user.name?.charAt(0).toUpperCase()}
 										</div>
-										<div className='flex-1 min-w-0'>
-											<p className='text-sm font-semibold text-white truncate'>{user?.name}</p>
-											<p className='text-xs text-gray-400 truncate'>{user?.email}</p>
-										</div>
+									)}
+									<div className='flex-1 min-w-0'>
+										<p className='font-semibold truncate' style={{ color: colors.textPrimary }}>
+											{user.name}
+										</p>
+										<p className='text-xs truncate capitalize' style={{ color: colors.textSecondary }}>
+											{user.role}
+										</p>
 									</div>
 								</div>
 							</div>
@@ -257,25 +327,25 @@ const AdminLayout = ({ children }) => {
 			</AnimatePresence>
 
 			{/* Main Content */}
-			<main className='flex-1 overflow-hidden flex flex-col'>
-				{/* Header */}
-				<header className='h-16 flex items-center justify-between px-8 bg-gray-800 bg-opacity-30 backdrop-filter backdrop-blur-xl border-b border-gray-700'>
-					<div className='flex items-center gap-4'>
-						<h1 className='text-2xl font-bold text-white hidden md:block'>
-							{menuItems.find((item) => isActive(item.path))?.label || "Admin Panel"}
-						</h1>
-					</div>
-					<div className='flex items-center gap-4'>
-						<div className='hidden md:flex items-center gap-2 px-3 py-1.5 bg-green-500 bg-opacity-20 rounded-full border border-green-500'>
-							<Shield className='w-4 h-4 text-green-400' />
-							<span className='text-sm font-semibold text-green-400'>{user?.role?.toUpperCase()}</span>
-						</div>
+			<div className='flex-1 flex flex-col overflow-hidden'>
+				{/* Header Bar */}
+				<header className='h-16 flex items-center justify-between px-8 shadow-sm' style={{ backgroundColor: colors.bgCard, borderBottom: `1px solid ${colors.border}` }}>
+					<h2 className='text-xl font-semibold' style={{ color: colors.textPrimary }}>
+						{menuItems.find((item) => isActive(item.path))?.label || "Admin"}
+					</h2>
+					<div className='flex items-center gap-2 px-3 py-1 rounded-full' style={{ backgroundColor: colors.primaryLight }}>
+						<SecurityIcon style={{ fontSize: 16, color: colors.primary }} />
+						<span className='text-sm font-semibold capitalize' style={{ color: colors.primary }}>
+							{user.role}
+						</span>
 					</div>
 				</header>
 
-				{/* Content Area */}
-				<div className='flex-1 overflow-y-auto p-8'>{children}</div>
-			</main>
+				{/* Page Content */}
+				<main className='flex-1 overflow-y-auto p-8' style={{ backgroundColor: colors.gray100 }}>
+					{children}
+				</main>
+			</div>
 		</div>
 	);
 };

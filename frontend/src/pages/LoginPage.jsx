@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Mail, Lock, Loader } from "lucide-react";
+import EmailIcon from '@mui/icons-material/Email';
+import LockIcon from '@mui/icons-material/Lock';
 import { Link } from "react-router-dom";
 import Input from "../components/Input";
 import { useAuthStore } from "../store/authStore";
+import colors from "../styles/colors";
 
 const LoginPage = () => {
 	const [email, setEmail] = useState("");
@@ -21,16 +23,17 @@ const LoginPage = () => {
 			initial={{ opacity: 0, y: 20 }}
 			animate={{ opacity: 1, y: 0 }}
 			transition={{ duration: 0.5 }}
-			className='max-w-md w-full bg-gray-800 bg-opacity-50 backdrop-filter backdrop-blur-xl rounded-2xl shadow-xl overflow-hidden'
+			className='max-w-md w-full rounded-2xl shadow-2xl overflow-hidden'
+			style={{ backgroundColor: colors.bgCard, border: `1px solid ${colors.border}` }}
 		>
 			<div className='p-8'>
-				<h2 className='text-3xl font-bold mb-6 text-center bg-gradient-to-r from-green-400 to-emerald-500 text-transparent bg-clip-text'>
+				<h2 className='text-3xl font-bold mb-6 text-center' style={{ color: colors.primary }}>
 					Welcome Back
 				</h2>
 
 				<form onSubmit={handleLogin}>
 					<Input
-						icon={Mail}
+						icon={EmailIcon}
 						type='email'
 						placeholder='Email Address'
 						value={email}
@@ -38,7 +41,7 @@ const LoginPage = () => {
 					/>
 
 					<Input
-						icon={Lock}
+						icon={LockIcon}
 						type='password'
 						placeholder='Password'
 						value={password}
@@ -46,27 +49,33 @@ const LoginPage = () => {
 					/>
 
 					<div className='flex items-center mb-6'>
-						<Link to='/forgot-password' className='text-sm text-green-400 hover:underline'>
+						<Link to='/forgot-password' className='text-sm hover:underline' style={{ color: colors.primary }}>
 							Forgot password?
 						</Link>
 					</div>
-					{error && <p className='text-red-500 font-semibold mb-2'>{error}</p>}
+					{error && <p className='font-semibold mb-2' style={{ color: colors.danger }}>{error}</p>}
 
 					<motion.button
 						whileHover={{ scale: 1.02 }}
 						whileTap={{ scale: 0.98 }}
-						className='w-full py-3 px-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold rounded-lg shadow-lg hover:from-green-600 hover:to-emerald-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:ring-offset-gray-900 transition duration-200'
+						className='w-full py-3 px-4 font-bold rounded-lg shadow-lg transition duration-200'
+						style={{ backgroundColor: colors.primary, color: colors.textLight }}
 						type='submit'
 						disabled={isLoading}
 					>
-						{isLoading ? <Loader className='w-6 h-6 animate-spin  mx-auto' /> : "Login"}
+						{isLoading ? (
+							<div className='flex items-center justify-center gap-2'>
+								<div className='w-5 h-5 border-2 border-t-transparent rounded-full animate-spin' style={{ borderColor: colors.textLight }}></div>
+								<span>Logging in...</span>
+							</div>
+						) : "Login"}
 					</motion.button>
 				</form>
 			</div>
-			<div className='px-8 py-4 bg-gray-900 bg-opacity-50 flex justify-center'>
-				<p className='text-sm text-gray-400'>
+			<div className='px-8 py-4 flex justify-center' style={{ backgroundColor: colors.gray100, borderTop: `1px solid ${colors.border}` }}>
+				<p className='text-sm' style={{ color: colors.textSecondary }}>
 					Don't have an account?{" "}
-					<Link to='/signup' className='text-green-400 hover:underline'>
+					<Link to='/signup' className='hover:underline font-semibold' style={{ color: colors.primary }}>
 						Sign up
 					</Link>
 				</p>

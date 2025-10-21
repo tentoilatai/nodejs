@@ -1,5 +1,6 @@
 import express from "express";
 import {
+	createUser,
 	getDashboardStats,
 	getAllUsers,
 	getUserById,
@@ -24,6 +25,7 @@ router.use(verifyToken, isAdmin);
 router.get("/dashboard/stats", getDashboardStats);
 
 // User management
+router.post("/users/create", createUser);
 router.get("/users", getAllUsers);
 router.get("/users/:id", getUserById);
 router.get("/users/:id/activity", getUserActivity);

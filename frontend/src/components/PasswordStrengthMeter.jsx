@@ -1,4 +1,6 @@
-import { Check, X } from "lucide-react";
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import CancelIcon from '@mui/icons-material/Cancel';
+import colors from "../styles/colors";
 
 const PasswordCriteria = ({ password }) => {
 	const criteria = [
@@ -14,11 +16,11 @@ const PasswordCriteria = ({ password }) => {
 			{criteria.map((item) => (
 				<div key={item.label} className='flex items-center text-xs'>
 					{item.met ? (
-						<Check className='size-4 text-green-500 mr-2' />
+						<CheckCircleIcon style={{ fontSize: 16, color: colors.success, marginRight: 8 }} />
 					) : (
-						<X className='size-4 text-gray-500 mr-2' />
+						<CancelIcon style={{ fontSize: 16, color: colors.textSecondary, marginRight: 8 }} />
 					)}
-					<span className={item.met ? "text-green-500" : "text-gray-400"}>{item.label}</span>
+					<span style={{ color: item.met ? colors.success : colors.textSecondary }}>{item.label}</span>
 				</div>
 			))}
 		</div>
@@ -37,11 +39,11 @@ const PasswordStrengthMeter = ({ password }) => {
 	const strength = getStrength(password);
 
 	const getColor = (strength) => {
-		if (strength === 0) return "bg-red-500";
-		if (strength === 1) return "bg-red-400";
-		if (strength === 2) return "bg-yellow-500";
-		if (strength === 3) return "bg-yellow-400";
-		return "bg-green-500";
+		if (strength === 0) return colors.danger;
+		if (strength === 1) return colors.danger;
+		if (strength === 2) return colors.warning;
+		if (strength === 3) return colors.warning;
+		return colors.success;
 	};
 
 	const getStrengthText = (strength) => {
@@ -55,17 +57,16 @@ const PasswordStrengthMeter = ({ password }) => {
 	return (
 		<div className='mt-2'>
 			<div className='flex justify-between items-center mb-1'>
-				<span className='text-xs text-gray-400'>Password strength</span>
-				<span className='text-xs text-gray-400'>{getStrengthText(strength)}</span>
+				<span className='text-xs' style={{ color: colors.textSecondary }}>Password strength</span>
+				<span className='text-xs' style={{ color: colors.textSecondary }}>{getStrengthText(strength)}</span>
 			</div>
 
 			<div className='flex space-x-1'>
 				{[...Array(4)].map((_, index) => (
 					<div
 						key={index}
-						className={`h-1 w-1/4 rounded-full transition-colors duration-300 
-                ${index < strength ? getColor(strength) : "bg-gray-600"}
-              `}
+						className='h-1 w-1/4 rounded-full transition-colors duration-300'
+						style={{ backgroundColor: index < strength ? getColor(strength) : colors.gray200 }}
 					/>
 				))}
 			</div>

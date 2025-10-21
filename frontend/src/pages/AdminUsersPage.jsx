@@ -1,10 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Search, Filter, Eye, ChevronLeft, ChevronRight, X } from "lucide-react";
+import SearchIcon from '@mui/icons-material/Search';
+import FilterListIcon from '@mui/icons-material/FilterList';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import CloseIcon from '@mui/icons-material/Close';
+import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import { useAdminStore } from "../store/adminStore";
 import AdminLayout from "../components/AdminLayout";
+import AddUserModal from "../components/AddUserModal";
 import { formatDate } from "../utils/date";
+import colors from "../styles/colors";
 
 const AdminUsersPage = () => {
 	const { users, getAllUsers, isLoading } = useAdminStore();
@@ -12,6 +20,7 @@ const AdminUsersPage = () => {
 	const [totalPages, setTotalPages] = useState(1);
 	const [search, setSearch] = useState("");
 	const [showFilters, setShowFilters] = useState(false);
+	const [showAddModal, setShowAddModal] = useState(false);
 	const [filters, setFilters] = useState({
 		role: "all",
 		isVerified: "all",
@@ -66,11 +75,11 @@ const AdminUsersPage = () => {
 	const getRoleBadgeColor = (role) => {
 		switch (role) {
 			case "superadmin":
-				return "bg-red-500/20 text-red-400 border-red-500/50";
+				return { backgroundColor: colors.dangerLight, color: colors.danger, borderColor: colors.danger };
 			case "admin":
-				return "bg-purple-500/20 text-purple-400 border-purple-500/50";
+				return { backgroundColor: colors.primaryLight, color: colors.primary, borderColor: colors.primary };
 			default:
-				return "bg-blue-500/20 text-blue-400 border-blue-500/50";
+				return { backgroundColor: colors.infoLight, color: colors.info, borderColor: colors.info };
 		}
 	};
 
@@ -78,37 +87,61 @@ const AdminUsersPage = () => {
 		<AdminLayout>
 			<div className='space-y-6 h-full flex flex-col'>
 				{/* Search and Filter Header */}
-				<div className='bg-gray-800 bg-opacity-50 backdrop-filter backdrop-blur-xl rounded-2xl border border-gray-700 p-6'>
+				<div className='rounded-2xl shadow-sm p-6' style={{ backgroundColor: colors.bgCard, border: `1px solid ${colors.border}` }}>
 					<form onSubmit={handleSearch} className='flex gap-4 mb-4'>
 						<div className='flex-1 relative'>
-							<Search className='absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400' />
+							<SearchIcon style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 20, color: colors.textSecondary }} />
 							<input
 								type='text'
 								placeholder='Search by name, email, or ID...'
 								value={search}
 								onChange={(e) => setSearch(e.target.value)}
-								className='w-full pl-10 pr-4 py-3 bg-gray-900 bg-opacity-50 rounded-lg border border-gray-700 focus:border-green-500 focus:ring-2 focus:ring-green-500 text-white placeholder-gray-400 transition duration-200'
+								className='w-full pl-10 pr-4 py-3 rounded-lg transition duration-200'
+								style={{ 
+									backgroundColor: colors.bgLight, 
+									border: `1px solid ${colors.border}`,
+									color: colors.textPrimary
+								}}
+								onFocus={(e) => e.target.style.borderColor = colors.primary}
+								onBlur={(e) => e.target.style.borderColor = colors.border}
 							/>
 						</div>
+						<motion.button
+							type='button'
+							whileHover={{ scale: 1.02 }}
+							whileTap={{ scale: 0.98 }}
+							onClick={() => setShowAddModal(true)}
+							className='px-6 py-3 rounded-lg font-semibold transition-all flex items-center gap-2 shadow'
+							style={{ backgroundColor: colors.primary, color: colors.textLight }}
+						>
+							<PersonAddIcon style={{ fontSize: 20 }} />
+							Add User
+						</motion.button>
 						<button
 							type='button'
 							onClick={() => setShowFilters(!showFilters)}
-							className={`px-6 py-3 rounded-lg border transition-all flex items-center gap-2 ${
-								showFilters
-									? "bg-green-500 bg-opacity-20 border-green-500 text-green-400"
-									: "bg-gray-700 border-gray-600 text-gray-300 hover:bg-gray-600"
-							}`}
+							className='px-6 py-3 rounded-lg transition-all flex items-center gap-2'
+							style={{
+								backgroundColor: showFilters ? colors.primaryLight : colors.bgLight,
+								border: `1px solid ${showFilters ? colors.primary : colors.border}`,
+								color: showFilters ? colors.primary : colors.textPrimary
+							}}
 						>
-							<Filter className='w-5 h-5' />
+							<FilterListIcon style={{ fontSize: 20 }} />
 							Filters
 						</button>
 						{(search || filters.role !== "all" || filters.isVerified !== "all" || filters.isBanned !== "all") && (
 							<button
 								type='button'
 								onClick={clearFilters}
-								className='px-6 py-3 bg-red-500 bg-opacity-20 border border-red-500 text-red-400 rounded-lg hover:bg-red-500 hover:bg-opacity-30 transition-all flex items-center gap-2'
+								className='px-6 py-3 rounded-lg transition-all flex items-center gap-2'
+								style={{ 
+									backgroundColor: colors.dangerLight, 
+									border: `1px solid ${colors.danger}`, 
+									color: colors.danger 
+								}}
 							>
-								<X className='w-5 h-5' />
+								<CloseIcon style={{ fontSize: 20 }} />
 								Clear
 							</button>
 						)}
@@ -120,14 +153,20 @@ const AdminUsersPage = () => {
 							initial={{ opacity: 0, height: 0 }}
 							animate={{ opacity: 1, height: "auto" }}
 							exit={{ opacity: 0, height: 0 }}
-							className='grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-gray-700'
+							className='grid grid-cols-1 md:grid-cols-3 gap-4 pt-4'
+							style={{ borderTop: `1px solid ${colors.border}` }}
 						>
 							<div>
-								<label className='block text-sm font-medium text-gray-400 mb-2'>Role</label>
+								<label className='block text-sm font-medium mb-2' style={{ color: colors.textSecondary }}>Role</label>
 								<select
 									value={filters.role}
 									onChange={(e) => handleFilterChange("role", e.target.value)}
-									className='w-full px-4 py-2 bg-gray-900 bg-opacity-50 rounded-lg border border-gray-700 focus:border-green-500 text-white'
+									className='w-full px-4 py-2 rounded-lg'
+									style={{ 
+										backgroundColor: colors.bgLight, 
+										border: `1px solid ${colors.border}`,
+										color: colors.textPrimary
+									}}
 								>
 									<option value='all'>All Roles</option>
 									<option value='user'>User</option>
@@ -136,11 +175,16 @@ const AdminUsersPage = () => {
 								</select>
 							</div>
 							<div>
-								<label className='block text-sm font-medium text-gray-400 mb-2'>Verified</label>
+								<label className='block text-sm font-medium mb-2' style={{ color: colors.textSecondary }}>Verified</label>
 								<select
 									value={filters.isVerified}
 									onChange={(e) => handleFilterChange("isVerified", e.target.value)}
-									className='w-full px-4 py-2 bg-gray-900 bg-opacity-50 rounded-lg border border-gray-700 focus:border-green-500 text-white'
+									className='w-full px-4 py-2 rounded-lg'
+									style={{ 
+										backgroundColor: colors.bgLight, 
+										border: `1px solid ${colors.border}`,
+										color: colors.textPrimary
+									}}
 								>
 									<option value='all'>All</option>
 									<option value='true'>Verified</option>
@@ -148,11 +192,16 @@ const AdminUsersPage = () => {
 								</select>
 							</div>
 							<div>
-								<label className='block text-sm font-medium text-gray-400 mb-2'>Status</label>
+								<label className='block text-sm font-medium mb-2' style={{ color: colors.textSecondary }}>Status</label>
 								<select
 									value={filters.isBanned}
 									onChange={(e) => handleFilterChange("isBanned", e.target.value)}
-									className='w-full px-4 py-2 bg-gray-900 bg-opacity-50 rounded-lg border border-gray-700 focus:border-green-500 text-white'
+									className='w-full px-4 py-2 rounded-lg'
+									style={{ 
+										backgroundColor: colors.bgLight, 
+										border: `1px solid ${colors.border}`,
+										color: colors.textPrimary
+									}}
 								>
 									<option value='all'>All</option>
 									<option value='false'>Active</option>
@@ -164,47 +213,50 @@ const AdminUsersPage = () => {
 				</div>
 
 				{/* Users Table */}
-				<div className='flex-1 bg-gray-800 bg-opacity-50 backdrop-filter backdrop-blur-xl rounded-2xl border border-gray-700 overflow-hidden flex flex-col'>
+				<div className='flex-1 rounded-2xl overflow-hidden flex flex-col shadow' style={{ backgroundColor: colors.bgCard, border: `1px solid ${colors.border}` }}>
 					<div className='flex-1 overflow-x-auto'>
 						<table className='w-full'>
-							<thead className='sticky top-0 bg-gray-700/50 backdrop-blur-xl border-b border-gray-700'>
+							<thead className='sticky top-0' style={{ backgroundColor: colors.gray100, borderBottom: `1px solid ${colors.border}` }}>
 								<tr>
-									<th className='px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider'>
+									<th className='px-6 py-4 text-left text-xs font-medium uppercase tracking-wider' style={{ color: colors.textSecondary }}>
 										User
 									</th>
-									<th className='px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider'>
+									<th className='px-6 py-4 text-left text-xs font-medium uppercase tracking-wider' style={{ color: colors.textSecondary }}>
 										Role
 									</th>
-									<th className='px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider'>
+									<th className='px-6 py-4 text-left text-xs font-medium uppercase tracking-wider' style={{ color: colors.textSecondary }}>
 										Status
 									</th>
-									<th className='px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider'>
+									<th className='px-6 py-4 text-left text-xs font-medium uppercase tracking-wider' style={{ color: colors.textSecondary }}>
 										Joined
 									</th>
-									<th className='px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider'>
+									<th className='px-6 py-4 text-left text-xs font-medium uppercase tracking-wider' style={{ color: colors.textSecondary }}>
 										Actions
 									</th>
 								</tr>
 							</thead>
-							<tbody className='divide-y divide-gray-700'>
+							<tbody style={{ borderTop: `1px solid ${colors.border}` }}>
 								{isLoading ? (
 									<tr>
 										<td colSpan='5' className='px-6 py-12 text-center'>
 											<div className='flex items-center justify-center'>
-												<div className='animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-green-500'></div>
+												<div className='animate-spin rounded-full h-8 w-8 border-t-2 border-b-2' style={{ borderColor: colors.primary }}></div>
 											</div>
 										</td>
 									</tr>
 								) : users && users.length === 0 ? (
 									<tr>
-										<td colSpan='5' className='px-6 py-12 text-center text-gray-400'>
+										<td colSpan='5' className='px-6 py-12 text-center' style={{ color: colors.textSecondary }}>
 											No users found
 										</td>
 									</tr>
 								) : (
 									users &&
 									users.map((user) => (
-										<tr key={user._id} className='hover:bg-gray-700/30 transition-colors'>
+										<tr key={user._id} className='transition-colors' style={{ borderBottom: `1px solid ${colors.border}` }}
+											onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.gray100}
+											onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+										>
 											<td className='px-6 py-4 whitespace-nowrap'>
 												<div className='flex items-center gap-3'>
 													{user.avatar ? (
@@ -214,21 +266,20 @@ const AdminUsersPage = () => {
 															className='w-10 h-10 rounded-full object-cover'
 														/>
 													) : (
-														<div className='w-10 h-10 rounded-full bg-gradient-to-r from-green-400 to-emerald-500 flex items-center justify-center text-white font-bold'>
+														<div className='w-10 h-10 rounded-full flex items-center justify-center font-bold' style={{ backgroundColor: colors.primary, color: colors.textLight }}>
 															{user.name?.charAt(0).toUpperCase()}
 														</div>
 													)}
 													<div>
-														<p className='font-semibold text-white'>{user.name}</p>
-														<p className='text-sm text-gray-400'>{user.email}</p>
+														<p className='font-semibold' style={{ color: colors.textPrimary }}>{user.name}</p>
+														<p className='text-sm' style={{ color: colors.textSecondary }}>{user.email}</p>
 													</div>
 												</div>
 											</td>
 											<td className='px-6 py-4 whitespace-nowrap'>
 												<span
-													className={`px-3 py-1 text-xs font-semibold rounded-full border ${getRoleBadgeColor(
-														user.role
-													)}`}
+													className='px-3 py-1 text-xs font-semibold rounded-full border'
+													style={getRoleBadgeColor(user.role)}
 												>
 													{user.role.toUpperCase()}
 												</span>
@@ -236,18 +287,18 @@ const AdminUsersPage = () => {
 											<td className='px-6 py-4 whitespace-nowrap'>
 												<div className='flex flex-col gap-1'>
 													{user.isVerified ? (
-														<span className='text-xs text-green-400'>✓ Verified</span>
+														<span className='text-xs' style={{ color: colors.success }}>✓ Verified</span>
 													) : (
-														<span className='text-xs text-yellow-400'>○ Not Verified</span>
+														<span className='text-xs' style={{ color: colors.warning }}>○ Not Verified</span>
 													)}
 													{user.isBanned ? (
-														<span className='text-xs text-red-400'>✕ Banned</span>
+														<span className='text-xs' style={{ color: colors.danger }}>✕ Banned</span>
 													) : (
-														<span className='text-xs text-green-400'>✓ Active</span>
+														<span className='text-xs' style={{ color: colors.success }}>✓ Active</span>
 													)}
 												</div>
 											</td>
-											<td className='px-6 py-4 whitespace-nowrap text-sm text-gray-300'>
+											<td className='px-6 py-4 whitespace-nowrap text-sm' style={{ color: colors.textPrimary }}>
 												{formatDate(user.createdAt)}
 											</td>
 											<td className='px-6 py-4 whitespace-nowrap'>
@@ -255,9 +306,10 @@ const AdminUsersPage = () => {
 													<motion.button
 														whileHover={{ scale: 1.05 }}
 														whileTap={{ scale: 0.95 }}
-														className='p-2 bg-blue-500 bg-opacity-20 hover:bg-opacity-30 text-blue-400 rounded-lg transition-all'
+														className='p-2 rounded-lg transition-all'
+														style={{ backgroundColor: colors.primaryLight, color: colors.primary }}
 													>
-														<Eye className='w-5 h-5' />
+														<VisibilityIcon style={{ fontSize: 20 }} />
 													</motion.button>
 												</Link>
 											</td>
@@ -270,8 +322,8 @@ const AdminUsersPage = () => {
 
 					{/* Pagination */}
 					{totalPages > 1 && (
-						<div className='flex items-center justify-between px-6 py-4 bg-gray-700/30 border-t border-gray-700'>
-							<div className='text-sm text-gray-400'>
+						<div className='flex items-center justify-between px-6 py-4' style={{ backgroundColor: colors.gray100, borderTop: `1px solid ${colors.border}` }}>
+							<div className='text-sm' style={{ color: colors.textSecondary }}>
 								Page {currentPage} of {totalPages}
 							</div>
 							<div className='flex items-center gap-2'>
@@ -280,9 +332,10 @@ const AdminUsersPage = () => {
 									whileTap={{ scale: 0.95 }}
 									onClick={() => handlePageChange(currentPage - 1)}
 									disabled={currentPage === 1}
-									className='p-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all'
+									className='p-2 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all'
+									style={{ backgroundColor: colors.bgLight, color: colors.textPrimary, border: `1px solid ${colors.border}` }}
 								>
-									<ChevronLeft className='w-5 h-5' />
+									<ChevronLeftIcon style={{ fontSize: 20 }} />
 								</motion.button>
 								{[...Array(totalPages)].map((_, i) => {
 									const page = i + 1;
@@ -297,18 +350,18 @@ const AdminUsersPage = () => {
 												whileHover={{ scale: 1.05 }}
 												whileTap={{ scale: 0.95 }}
 												onClick={() => handlePageChange(page)}
-												className={`px-4 py-2 rounded-lg font-medium transition-all ${
-													currentPage === page
-														? "bg-green-500 text-white"
-														: "bg-gray-700 hover:bg-gray-600 text-white"
-												}`}
+												className='px-4 py-2 rounded-lg font-medium transition-all'
+												style={currentPage === page
+													? { backgroundColor: colors.primary, color: colors.textLight }
+													: { backgroundColor: colors.bgLight, color: colors.textPrimary, border: `1px solid ${colors.border}` }
+												}
 											>
 												{page}
 											</motion.button>
 										);
 									} else if (page === currentPage - 2 || page === currentPage + 2) {
 										return (
-											<span key={page} className='px-2 text-gray-400'>
+											<span key={page} className='px-2' style={{ color: colors.textSecondary }}>
 												...
 											</span>
 										);
@@ -320,15 +373,27 @@ const AdminUsersPage = () => {
 									whileTap={{ scale: 0.95 }}
 									onClick={() => handlePageChange(currentPage + 1)}
 									disabled={currentPage === totalPages}
-									className='p-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all'
+									className='p-2 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all'
+									style={{ backgroundColor: colors.bgLight, color: colors.textPrimary, border: `1px solid ${colors.border}` }}
 								>
-									<ChevronRight className='w-5 h-5' />
+									<ChevronRightIcon style={{ fontSize: 20 }} />
 								</motion.button>
 							</div>
 						</div>
 					)}
 				</div>
 			</div>
+
+			{/* Add User Modal */}
+			{showAddModal && (
+				<AddUserModal
+					onClose={() => setShowAddModal(false)}
+					onSuccess={() => {
+						setShowAddModal(false);
+						fetchUsers();
+					}}
+				/>
+			)}
 		</AdminLayout>
 	);
 };

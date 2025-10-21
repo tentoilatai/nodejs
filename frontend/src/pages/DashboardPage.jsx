@@ -2,7 +2,12 @@ import { motion } from "framer-motion";
 import { useAuthStore } from "../store/authStore";
 import { formatDate } from "../utils/date";
 import { Link } from "react-router-dom";
-import { User, Shield, History, Lock } from "lucide-react";
+import PersonIcon from '@mui/icons-material/Person';
+import SecurityIcon from '@mui/icons-material/Security';
+import HistoryIcon from '@mui/icons-material/History';
+import LockIcon from '@mui/icons-material/Lock';
+import LogoutIcon from '@mui/icons-material/Logout';
+import colors from "../styles/colors";
 
 const DashboardPage = () => {
 	const { user, logout } = useAuthStore();
@@ -10,116 +15,163 @@ const DashboardPage = () => {
 	const handleLogout = () => {
 		logout();
 	};
+
 	return (
-		<motion.div
-			initial={{ opacity: 0, scale: 0.9 }}
-			animate={{ opacity: 1, scale: 1 }}
-			exit={{ opacity: 0, scale: 0.9 }}
-			transition={{ duration: 0.5 }}
-			className='max-w-md w-full mx-auto mt-10 p-8 bg-gray-900 bg-opacity-80 backdrop-filter backdrop-blur-lg rounded-xl shadow-2xl border border-gray-800'
-		>
-			<h2 className='text-3xl font-bold mb-6 text-center bg-gradient-to-r from-green-400 to-emerald-600 text-transparent bg-clip-text'>
-				Dashboard
-			</h2>
-
-			<div className='space-y-6'>
-				<motion.div
-					className='p-4 bg-gray-800 bg-opacity-50 rounded-lg border border-gray-700'
-					initial={{ opacity: 0, y: 20 }}
-					animate={{ opacity: 1, y: 0 }}
-					transition={{ delay: 0.2 }}
-				>
-					<h3 className='text-xl font-semibold text-green-400 mb-3'>Profile Information</h3>
-					<p className='text-gray-300'>Name: {user.name}</p>
-					<p className='text-gray-300'>Email: {user.email}</p>
-				</motion.div>
-				<motion.div
-					className='p-4 bg-gray-800 bg-opacity-50 rounded-lg border border-gray-700'
-					initial={{ opacity: 0, y: 20 }}
-					animate={{ opacity: 1, y: 0 }}
-					transition={{ delay: 0.4 }}
-				>
-					<h3 className='text-xl font-semibold text-green-400 mb-3'>Account Activity</h3>
-					<p className='text-gray-300'>
-						<span className='font-bold'>Joined: </span>
-						{new Date(user.createdAt).toLocaleDateString("en-US", {
-							year: "numeric",
-							month: "long",
-							day: "numeric",
-						})}
-					</p>
-					<p className='text-gray-300'>
-						<span className='font-bold'>Last Login: </span>
-
-						{formatDate(user.lastLogin)}
-					</p>
-				</motion.div>
-			</div>
-
+		<div className='min-h-screen p-8' style={{ backgroundColor: colors.gray100 }}>
 			<motion.div
-				initial={{ opacity: 0, y: 20 }}
-				animate={{ opacity: 1, y: 0 }}
-				transition={{ delay: 0.6 }}
-				className='mt-4 space-y-3'
+				initial={{ opacity: 0, scale: 0.95 }}
+				animate={{ opacity: 1, scale: 1 }}
+				exit={{ opacity: 0, scale: 0.95 }}
+				transition={{ duration: 0.5 }}
+				className='max-w-4xl w-full mx-auto'
 			>
-				<Link to='/profile'>
-					<motion.button
-						whileHover={{ scale: 1.05 }}
-						whileTap={{ scale: 0.95 }}
-						className='w-full py-3 px-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white font-bold rounded-lg shadow-lg hover:from-blue-600 hover:to-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-900 flex items-center justify-center gap-2'
-					>
-						<User className='w-5 h-5' />
-						My Profile
-					</motion.button>
-				</Link>
-				
-				{(user.role === 'admin' || user.role === 'superadmin') && (
-					<Link to='/admin/dashboard'>
-						<motion.button
-							whileHover={{ scale: 1.05 }}
-							whileTap={{ scale: 0.95 }}
-							className='w-full py-3 px-4 bg-gradient-to-r from-purple-500 to-purple-600 text-white font-bold rounded-lg shadow-lg hover:from-purple-600 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 focus:ring-offset-gray-900 flex items-center justify-center gap-2'
+				{/* Header */}
+				<div className='mb-8'>
+					<h2 className='text-4xl font-bold mb-2' style={{ color: colors.primary }}>
+						Dashboard
+					</h2>
+					<p style={{ color: colors.textSecondary }}>Welcome back, {user.name}!</p>
+				</div>
+
+				<div className='grid grid-cols-1 lg:grid-cols-3 gap-6'>
+					{/* Left Column - Profile Info */}
+					<div className='lg:col-span-2 space-y-6'>
+						<motion.div
+							className='p-6 rounded-xl shadow'
+							style={{ backgroundColor: colors.bgCard, border: `1px solid ${colors.border}` }}
+							initial={{ opacity: 0, y: 20 }}
+							animate={{ opacity: 1, y: 0 }}
+							transition={{ delay: 0.1 }}
 						>
-							<Shield className='w-5 h-5' />
-							Admin Dashboard
-						</motion.button>
-					</Link>
-				)}
-				
-				<Link to='/sessions'>
-					<motion.button
-						whileHover={{ scale: 1.05 }}
-						whileTap={{ scale: 0.95 }}
-						className='w-full py-3 px-4 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white font-bold rounded-lg shadow-lg hover:from-indigo-600 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-gray-900 flex items-center justify-center gap-2'
-					>
-						<Lock className='w-5 h-5' />
-						Active Sessions
-					</motion.button>
-				</Link>
-				
-				<Link to='/login-history'>
-					<motion.button
-						whileHover={{ scale: 1.05 }}
-						whileTap={{ scale: 0.95 }}
-						className='w-full py-3 px-4 bg-gradient-to-r from-cyan-500 to-cyan-600 text-white font-bold rounded-lg shadow-lg hover:from-cyan-600 hover:to-cyan-700 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 focus:ring-offset-gray-900 flex items-center justify-center gap-2'
-					>
-						<History className='w-5 h-5' />
-						Login History
-					</motion.button>
-				</Link>
-				
-				<motion.button
-					whileHover={{ scale: 1.05 }}
-					whileTap={{ scale: 0.95 }}
-					onClick={handleLogout}
-					className='w-full py-3 px-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white 
-				font-bold rounded-lg shadow-lg hover:from-green-600 hover:to-emerald-700
-				 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:ring-offset-gray-900'
-				>
-					Logout
-				</motion.button>
+							<h3 className='text-xl font-semibold mb-4' style={{ color: colors.textPrimary }}>Profile Information</h3>
+							<div className='space-y-3'>
+								<div className='flex items-center gap-3'>
+									<PersonIcon style={{ fontSize: 20, color: colors.primary }} />
+									<div>
+										<p className='text-sm' style={{ color: colors.textSecondary }}>Name</p>
+										<p className='font-medium' style={{ color: colors.textPrimary }}>{user.name}</p>
+									</div>
+								</div>
+								<div className='flex items-center gap-3'>
+									<PersonIcon style={{ fontSize: 20, color: colors.primary }} />
+									<div>
+										<p className='text-sm' style={{ color: colors.textSecondary }}>Email</p>
+										<p className='font-medium' style={{ color: colors.textPrimary }}>{user.email}</p>
+									</div>
+								</div>
+								<div className='flex items-center gap-3'>
+									<SecurityIcon style={{ fontSize: 20, color: colors.primary }} />
+									<div>
+										<p className='text-sm' style={{ color: colors.textSecondary }}>Role</p>
+										<p className='font-medium capitalize' style={{ color: colors.textPrimary }}>{user.role}</p>
+									</div>
+								</div>
+							</div>
+						</motion.div>
+
+						<motion.div
+							className='p-6 rounded-xl shadow'
+							style={{ backgroundColor: colors.bgCard, border: `1px solid ${colors.border}` }}
+							initial={{ opacity: 0, y: 20 }}
+							animate={{ opacity: 1, y: 0 }}
+							transition={{ delay: 0.2 }}
+						>
+							<h3 className='text-xl font-semibold mb-4' style={{ color: colors.textPrimary }}>Account Activity</h3>
+							<div className='space-y-3'>
+								<div>
+									<p className='text-sm' style={{ color: colors.textSecondary }}>Joined</p>
+									<p className='font-medium' style={{ color: colors.textPrimary }}>
+										{new Date(user.createdAt).toLocaleDateString("en-US", {
+											year: "numeric",
+											month: "long",
+											day: "numeric",
+										})}
+									</p>
+								</div>
+								<div>
+									<p className='text-sm' style={{ color: colors.textSecondary }}>Last Login</p>
+									<p className='font-medium' style={{ color: colors.textPrimary }}>{formatDate(user.lastLogin)}</p>
+								</div>
+							</div>
+						</motion.div>
+					</div>
+
+					{/* Right Column - Quick Actions */}
+					<div className='space-y-4'>
+						<motion.div
+							initial={{ opacity: 0, x: 20 }}
+							animate={{ opacity: 1, x: 0 }}
+							transition={{ delay: 0.3 }}
+						>
+							<h3 className='text-lg font-semibold mb-4' style={{ color: colors.textPrimary }}>Quick Actions</h3>
+							<div className='space-y-3'>
+								<Link to='/profile'>
+									<motion.button
+										whileHover={{ scale: 1.02 }}
+										whileTap={{ scale: 0.98 }}
+										className='w-full py-3 px-4 font-semibold rounded-lg shadow-lg transition-all flex items-center justify-center gap-2'
+										style={{ backgroundColor: colors.primary, color: colors.textLight }}
+									>
+										<PersonIcon style={{ fontSize: 20 }} />
+										My Profile
+									</motion.button>
+								</Link>
+								
+								{(user.role === 'admin' || user.role === 'superadmin') && (
+									<Link to='/admin/dashboard'>
+										<motion.button
+											whileHover={{ scale: 1.02 }}
+											whileTap={{ scale: 0.98 }}
+											className='w-full py-3 px-4 font-semibold rounded-lg shadow-lg transition-all flex items-center justify-center gap-2'
+											style={{ backgroundColor: colors.info, color: colors.textLight }}
+										>
+											<SecurityIcon style={{ fontSize: 20 }} />
+											Admin Dashboard
+										</motion.button>
+									</Link>
+								)}
+								
+								<Link to='/sessions'>
+									<motion.button
+										whileHover={{ scale: 1.02 }}
+										whileTap={{ scale: 0.98 }}
+										className='w-full py-3 px-4 font-semibold rounded-lg shadow-lg transition-all flex items-center justify-center gap-2'
+										style={{ backgroundColor: colors.warning, color: colors.textLight }}
+									>
+										<LockIcon style={{ fontSize: 20 }} />
+										Active Sessions
+									</motion.button>
+								</Link>
+								
+								<Link to='/login-history'>
+									<motion.button
+										whileHover={{ scale: 1.02 }}
+										whileTap={{ scale: 0.98 }}
+										className='w-full py-3 px-4 font-semibold rounded-lg shadow-lg transition-all flex items-center justify-center gap-2'
+										style={{ backgroundColor: colors.success, color: colors.textLight }}
+									>
+										<HistoryIcon style={{ fontSize: 20 }} />
+										Login History
+									</motion.button>
+								</Link>
+
+								<motion.button
+									whileHover={{ scale: 1.02 }}
+									whileTap={{ scale: 0.98 }}
+									onClick={handleLogout}
+									className='w-full py-3 px-4 font-semibold rounded-lg shadow-lg transition-all flex items-center justify-center gap-2'
+									style={{ backgroundColor: colors.danger, color: colors.textLight }}
+								>
+									<LogoutIcon style={{ fontSize: 20 }} />
+									Logout
+								</motion.button>
+							</div>
+						</motion.div>
+					</div>
+				</div>
 			</motion.div>
-		</motion.div>
+		</div>
 	);
 };
+
 export default DashboardPage;

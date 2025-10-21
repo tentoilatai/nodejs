@@ -2,6 +2,49 @@ import { User } from "../models/user.model.js";
 import { AuditLog } from "../models/auditLog.model.js";
 import bcryptjs from "bcryptjs";
 
+// Create new user (Admin only)
+export const createUser = async (req, res) => {
+	try {
+		const { name, email, password, role } = req.body;
+
+		if (!name || !email || !password) {
+			return res.status(400).json({ success: false, message: "All fields are required" });
+		}
+
+		// Check if user already exists
+		const userExists = await User.findOne({ email });
+		if (userExists) {
+			return res.status(400).json({ success: false, message: "User already exists" });
+		}
+
+		// Hash password
+		const hashedPassword = await bcryptjs.hash(password, 10);
+
+		// Create new user
+		const user = new User({
+			name,
+			email,
+			password: hashedPassword,
+			role: role || "user",
+			isVerified: true, // Auto-verify admin-created users
+		});
+
+		await user.save();
+
+		res.status(201).json({
+			success: true,
+			message: "User created successfully",
+			user: {
+				...user._doc,
+				password: undefined,
+			},
+		});
+	} catch (error) {
+		console.log("Error in createUser", error);
+		res.status(500).json({ success: false, message: error.message });
+	}
+};
+
 // Get dashboard statistics
 export const getDashboardStats = async (req, res) => {
 	try {
