@@ -1,5 +1,8 @@
 import { User } from "../models/user.model.js";
+import { Session } from "../models/session.model.js";
+import { AuditLog } from "../models/auditLog.model.js";
 import bcryptjs from "bcryptjs";
+import { isValidBase64Image, validateImageSize } from "../utils/imageHelper.js";
 
 // Get current user profile
 export const getProfile = async (req, res) => {
@@ -34,9 +37,30 @@ export const updateProfile = async (req, res) => {
 			return res.status(404).json({ success: false, message: "User not found" });
 		}
 
+		// Validate and process avatar if provided
+		if (avatar) {
+			// Check if it's a valid base64 image
+			if (!isValidBase64Image(avatar)) {
+				return res.status(400).json({
+					success: false,
+					message: "Invalid image format. Please provide a valid base64 image.",
+				});
+			}
+
+			// Validate image size (max 2MB)
+			const sizeValidation = validateImageSize(avatar, 2);
+			if (!sizeValidation.isValid) {
+				return res.status(400).json({
+					success: false,
+					message: `Image size too large. Maximum size is 2MB, your image is ${sizeValidation.sizeInMB}MB`,
+				});
+			}
+
+			user.avatar = avatar;
+		}
+
 		if (name) user.name = name;
 		if (bio !== undefined) user.bio = bio;
-		if (avatar) user.avatar = avatar;
 
 		await user.save();
 
@@ -137,6 +161,114 @@ export const deleteAccount = async (req, res) => {
 		});
 	} catch (error) {
 		console.log("Error in deleteAccount", error);
+		res.status(500).json({ success: false, message: error.message });
+	}
+};
+
+// Get active sessions
+export const getActiveSessions = async (req, res) => {
+	try {
+		const sessions = await Session.find({
+			userId: req.userId,
+			isActive: true,
+			expiresAt: { $gt: new Date() },
+		}).sort({ lastActivity: -1 });
+
+		res.status(200).json({
+			success: true,
+			sessions,
+		});
+	} catch (error) {
+		console.log("Error in getActiveSessions", error);
+		res.status(500).json({ success: false, message: error.message });
+	}
+};
+
+// Logout specific session
+export const logoutSession = async (req, res) => {
+	try {
+		const { sessionId } = req.params;
+
+		const session = await Session.findOne({
+			_id: sessionId,
+			userId: req.userId,
+		});
+
+		if (!session) {
+			return res.status(404).json({ success: false, message: "Session not found" });
+		}
+
+		session.isActive = false;
+		await session.save();
+
+		res.status(200).json({
+			success: true,
+			message: "Session terminated successfully",
+		});
+	} catch (error) {
+		console.log("Error in logoutSession", error);
+		res.status(500).json({ success: false, message: error.message });
+	}
+};
+
+// Logout all sessions except current
+export const logoutAllSessions = async (req, res) => {
+	try {
+		const currentToken = req.cookies.token;
+
+		await Session.updateMany(
+			{
+				userId: req.userId,
+				token: { $ne: currentToken },
+				isActive: true,
+			},
+			{
+				$set: { isActive: false },
+			}
+		);
+
+		res.status(200).json({
+			success: true,
+			message: "All other sessions terminated successfully",
+		});
+	} catch (error) {
+		console.log("Error in logoutAllSessions", error);
+		res.status(500).json({ success: false, message: error.message });
+	}
+};
+
+// Get login history
+export const getLoginHistory = async (req, res) => {
+	try {
+		const { page = 1, limit = 20 } = req.query;
+
+		const skip = (parseInt(page) - 1) * parseInt(limit);
+
+		const history = await AuditLog.find({
+			userId: req.userId,
+			action: "LOGIN",
+		})
+			.sort({ createdAt: -1 })
+			.skip(skip)
+			.limit(parseInt(limit));
+
+		const total = await AuditLog.countDocuments({
+			userId: req.userId,
+			action: "LOGIN",
+		});
+
+		res.status(200).json({
+			success: true,
+			history,
+			pagination: {
+				total,
+				page: parseInt(page),
+				limit: parseInt(limit),
+				totalPages: Math.ceil(total / parseInt(limit)),
+			},
+		});
+	} catch (error) {
+		console.log("Error in getLoginHistory", error);
 		res.status(500).json({ success: false, message: error.message });
 	}
 };

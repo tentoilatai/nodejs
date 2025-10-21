@@ -1,4 +1,5 @@
 import { User } from "../models/user.model.js";
+import { AuditLog } from "../models/auditLog.model.js";
 import bcryptjs from "bcryptjs";
 
 // Get dashboard statistics
@@ -337,6 +338,80 @@ export const resetUserPassword = async (req, res) => {
 		});
 	} catch (error) {
 		console.log("Error in resetUserPassword", error);
+		res.status(500).json({ success: false, message: error.message });
+	}
+};
+
+// Get audit logs
+export const getAuditLogs = async (req, res) => {
+	try {
+		const { page = 1, limit = 50, userId, action, status } = req.query;
+
+		const filter = {};
+		if (userId) filter.userId = userId;
+		if (action) filter.action = action;
+		if (status) filter.status = status;
+
+		const skip = (parseInt(page) - 1) * parseInt(limit);
+
+		const logs = await AuditLog.find(filter)
+			.populate("userId", "name email")
+			.populate("targetUserId", "name email")
+			.sort({ createdAt: -1 })
+			.skip(skip)
+			.limit(parseInt(limit));
+
+		const total = await AuditLog.countDocuments(filter);
+
+		res.status(200).json({
+			success: true,
+			logs,
+			pagination: {
+				total,
+				page: parseInt(page),
+				limit: parseInt(limit),
+				totalPages: Math.ceil(total / parseInt(limit)),
+			},
+		});
+	} catch (error) {
+		console.log("Error in getAuditLogs", error);
+		res.status(500).json({ success: false, message: error.message });
+	}
+};
+
+// Get user activity (audit logs for specific user)
+export const getUserActivity = async (req, res) => {
+	try {
+		const { id } = req.params;
+		const { page = 1, limit = 20 } = req.query;
+
+		const skip = (parseInt(page) - 1) * parseInt(limit);
+
+		const activities = await AuditLog.find({
+			$or: [{ userId: id }, { targetUserId: id }],
+		})
+			.populate("userId", "name email")
+			.populate("targetUserId", "name email")
+			.sort({ createdAt: -1 })
+			.skip(skip)
+			.limit(parseInt(limit));
+
+		const total = await AuditLog.countDocuments({
+			$or: [{ userId: id }, { targetUserId: id }],
+		});
+
+		res.status(200).json({
+			success: true,
+			activities,
+			pagination: {
+				total,
+				page: parseInt(page),
+				limit: parseInt(limit),
+				totalPages: Math.ceil(total / parseInt(limit)),
+			},
+		});
+	} catch (error) {
+		console.log("Error in getUserActivity", error);
 		res.status(500).json({ success: false, message: error.message });
 	}
 };

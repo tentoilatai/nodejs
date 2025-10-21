@@ -7,6 +7,14 @@ import EmailVerificationPage from "./pages/EmailVerificationPage";
 import DashboardPage from "./pages/DashboardPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
+import ProfilePage from "./pages/ProfilePage";
+import SessionsPage from "./pages/SessionsPage";
+import LoginHistoryPage from "./pages/LoginHistoryPage";
+import AdminDashboardPage from "./pages/AdminDashboardPage";
+import AdminUsersPage from "./pages/AdminUsersPage";
+import UserDetailPage from "./pages/UserDetailPage";
+import UserActivityPage from "./pages/UserActivityPage";
+import AuditLogsPage from "./pages/AuditLogsPage";
 
 import LoadingSpinner from "./components/LoadingSpinner";
 
@@ -24,6 +32,24 @@ const ProtectedRoute = ({ children }) => {
 
 	if (!user.isVerified) {
 		return <Navigate to='/verify-email' replace />;
+	}
+
+	return children;
+};
+
+const AdminRoute = ({ children }) => {
+	const { isAuthenticated, user } = useAuthStore();
+
+	if (!isAuthenticated) {
+		return <Navigate to='/login' replace />;
+	}
+
+	if (!user.isVerified) {
+		return <Navigate to='/verify-email' replace />;
+	}
+
+	if (user.role !== 'admin' && user.role !== 'superadmin') {
+		return <Navigate to='/' replace />;
 	}
 
 	return children;
@@ -101,6 +127,17 @@ function App() {
 						</RedirectAuthenticatedUser>
 					}
 				/>
+				
+				<Route path='/profile' element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+				<Route path='/sessions' element={<ProtectedRoute><SessionsPage /></ProtectedRoute>} />
+				<Route path='/login-history' element={<ProtectedRoute><LoginHistoryPage /></ProtectedRoute>} />
+				
+				<Route path='/admin/dashboard' element={<AdminRoute><AdminDashboardPage /></AdminRoute>} />
+				<Route path='/admin/users' element={<AdminRoute><AdminUsersPage /></AdminRoute>} />
+				<Route path='/admin/users/:id' element={<AdminRoute><UserDetailPage /></AdminRoute>} />
+				<Route path='/admin/users/:id/activity' element={<AdminRoute><UserActivityPage /></AdminRoute>} />
+				<Route path='/admin/audit-logs' element={<AdminRoute><AuditLogsPage /></AdminRoute>} />
+				
 				{/* catch all routes */}
 				<Route path='*' element={<Navigate to='/' replace />} />
 			</Routes>

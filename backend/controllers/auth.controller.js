@@ -96,6 +96,16 @@ export const login = async (req, res) => {
 		if (!user) {
 			return res.status(400).json({ success: false, message: "Invalid credentials" });
 		}
+		
+		// Check if user is banned
+		if (user.isBanned) {
+			return res.status(403).json({ 
+				success: false, 
+				message: `Your account has been banned${user.banReason ? `: ${user.banReason}` : '. Please contact support.'}`,
+				isBanned: true
+			});
+		}
+		
 		const isPasswordValid = await bcryptjs.compare(password, user.password);
 		if (!isPasswordValid) {
 			return res.status(400).json({ success: false, message: "Invalid credentials" });
@@ -189,6 +199,16 @@ export const checkAuth = async (req, res) => {
 		const user = await User.findById(req.userId).select("-password");
 		if (!user) {
 			return res.status(400).json({ success: false, message: "User not found" });
+		}
+		
+		// Check if user is banned
+		if (user.isBanned) {
+			res.clearCookie("token");
+			return res.status(403).json({ 
+				success: false, 
+				message: `Your account has been banned${user.banReason ? `: ${user.banReason}` : '. Please contact support.'}`,
+				isBanned: true
+			});
 		}
 
 		res.status(200).json({ success: true, user });
