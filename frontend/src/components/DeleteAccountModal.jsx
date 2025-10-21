@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, AlertTriangle, Lock } from "lucide-react";
+import CloseIcon from '@mui/icons-material/Close';
+import WarningIcon from '@mui/icons-material/Warning';
+import LockIcon from '@mui/icons-material/Lock';
 import { useProfileStore } from "../store/profileStore";
+import colors from "../styles/colors";
 import { useAuthStore } from "../store/authStore";
 import { useNavigate } from "react-router-dom";
 import Input from "./Input";

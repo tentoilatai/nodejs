@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X } from "lucide-react";
+import CloseIcon from '@mui/icons-material/Close';
 import { useProfileStore } from "../store/profileStore";
+import colors from "../styles/colors";
 import AvatarUpload from "./AvatarUpload";
 import Input from "./Input";
 

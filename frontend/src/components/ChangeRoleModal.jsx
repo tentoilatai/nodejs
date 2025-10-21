@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Shield, AlertTriangle } from "lucide-react";
+import CloseIcon from '@mui/icons-material/Close';
+import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
+import WarningIcon from '@mui/icons-material/Warning';
 import { useAdminStore } from "../store/adminStore";
+import colors from "../styles/colors";
 
 const ChangeRoleModal = ({ user, onClose, onSuccess }) => {
 	const { changeUserRole, isLoading } = useAdminStore();
@@ -51,7 +54,7 @@ const ChangeRoleModal = ({ user, onClose, onSuccess }) => {
 					<div className='flex items-center justify-between p-6 border-b border-gray-700'>
 						<h3 className='text-2xl font-bold text-white'>Change User Role</h3>
 						<button onClick={onClose} className='text-gray-400 hover:text-white transition-colors' disabled={isLoading}>
-							<X className='w-6 h-6' />
+							<CloseIcon style={{ fontSize: 24 }} />
 						</button>
 					</div>
 
@@ -62,9 +65,9 @@ const ChangeRoleModal = ({ user, onClose, onSuccess }) => {
 							<p className='text-gray-400 text-sm'>{user.email}</p>
 						</div>
 
-						<div className='flex items-start gap-3 p-4 bg-yellow-900/20 border border-yellow-500/50 rounded-lg'>
-							<AlertTriangle className='w-5 h-5 text-yellow-500 flex-shrink-0 mt-0.5' />
-							<div className='text-sm text-yellow-300'>
+						<div className='flex items-start gap-3 p-4 rounded-lg' style={{ backgroundColor: `${colors.warning}33`, border: `1px solid ${colors.warning}` }}>
+							<WarningIcon style={{ fontSize: 20, color: colors.warning, flexShrink: 0, marginTop: 2 }} />
+							<div className='text-sm' style={{ color: '#856404' }}>
 								<p className='font-semibold mb-1'>Important</p>
 								<p>Changing user roles will affect their access permissions immediately.</p>
 							</div>
@@ -93,7 +96,7 @@ const ChangeRoleModal = ({ user, onClose, onSuccess }) => {
 									/>
 									<div className='flex-1'>
 										<div className='flex items-center gap-2'>
-											<Shield className='w-4 h-4' />
+											<AdminPanelSettingsIcon style={{ fontSize: 16 }} />
 											<span className='font-semibold text-white'>{role.label}</span>
 											{user.role === role.value && (
 												<span className='text-xs px-2 py-0.5 bg-gray-700 text-gray-300 rounded'>
@@ -113,7 +116,10 @@ const ChangeRoleModal = ({ user, onClose, onSuccess }) => {
 								whileTap={{ scale: 0.98 }}
 								type='submit'
 								disabled={isLoading || selectedRole === user.role}
-								className='flex-1 py-3 px-4 bg-gradient-to-r from-purple-500 to-purple-600 text-white font-bold rounded-lg shadow-lg hover:from-purple-600 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 focus:ring-offset-gray-900 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed'
+								className='flex-1 py-3 px-4 text-white font-bold rounded-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-900 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed'
+								style={{ backgroundColor: '#6f42c1' }}
+								onMouseEnter={(e) => !isLoading && selectedRole !== user.role && (e.currentTarget.style.backgroundColor = '#5a32a3')}
+								onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#6f42c1'}
 							>
 								{isLoading ? "Updating..." : "Update Role"}
 							</motion.button>

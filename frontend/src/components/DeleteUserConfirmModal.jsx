@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, AlertTriangle } from "lucide-react";
+import CloseIcon from '@mui/icons-material/Close';
+import WarningIcon from '@mui/icons-material/Warning';
 import { useAdminStore } from "../store/adminStore";
 import Input from "./Input";
+import colors from "../styles/colors";
 
 const DeleteUserConfirmModal = ({ user, onClose, onSuccess }) => {
 	const { deleteUser, isLoading } = useAdminStore();

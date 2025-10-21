@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X } from "lucide-react";
+import CloseIcon from '@mui/icons-material/Close';
 import { useAdminStore } from "../store/adminStore";
+import colors from "../styles/colors";
 import Input from "./Input";
 import AvatarUpload from "./AvatarUpload";
 
@@ -45,7 +46,7 @@ const EditUserModal = ({ user, onClose, onSuccess }) => {
 					<div className='flex items-center justify-between p-6 border-b border-gray-700'>
 						<h3 className='text-2xl font-bold text-white'>Edit User</h3>
 						<button onClick={onClose} className='text-gray-400 hover:text-white transition-colors' disabled={isLoading}>
-							<X className='w-6 h-6' />
+							<CloseIcon style={{ fontSize: 24 }} />
 						</button>
 					</div>
 
@@ -81,7 +82,10 @@ const EditUserModal = ({ user, onClose, onSuccess }) => {
 								placeholder='Bio'
 								maxLength={500}
 								rows={4}
-								className='w-full px-4 py-3 bg-gray-900 bg-opacity-50 rounded-lg border border-gray-700 focus:border-green-500 focus:ring-2 focus:ring-green-500 text-white placeholder-gray-400 transition duration-200 resize-none'
+								className='w-full px-4 py-3 bg-gray-900 bg-opacity-50 rounded-lg border border-gray-700 text-white placeholder-gray-400 transition duration-200 resize-none'
+								style={{ '&:focus': { borderColor: colors.primary, outline: 'none' } }}
+								onFocus={(e) => e.currentTarget.style.borderColor = colors.primary}
+								onBlur={(e) => e.currentTarget.style.borderColor = ''}
 							/>
 						</div>
 
@@ -91,7 +95,10 @@ const EditUserModal = ({ user, onClose, onSuccess }) => {
 								whileTap={{ scale: 0.98 }}
 								type='submit'
 								disabled={isLoading}
-								className='flex-1 py-3 px-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold rounded-lg shadow-lg hover:from-green-600 hover:to-emerald-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:ring-offset-gray-900 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed'
+								className='flex-1 py-3 px-4 text-white font-bold rounded-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-900 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed'
+								style={{ backgroundColor: colors.primary }}
+								onMouseEnter={(e) => !isLoading && (e.currentTarget.style.backgroundColor = colors.primaryHover)}
+								onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.primary}
 							>
 								{isLoading ? "Updating..." : "Update User"}
 							</motion.button>
